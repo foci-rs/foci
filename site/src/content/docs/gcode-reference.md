@@ -130,6 +130,12 @@ active.
 
 Runs a bounded, deliberate excitation of the motor or current loop.
 
+These commands exist only in firmware built with `--features diagnostics`.
+On firmware built without it, the diagnostics package reports that the
+firmware was built without the diagnostics feature, rebuild with
+`--features diagnostics`, and lists the missing commands. The passive
+commands above are always available.
+
 #### FOCI_CURRENT_STEP_TEST
 
 `FOCI_CURRENT_STEP_TEST STEPPER=<name> TARGET=<value> [AXIS=<torque|flux>] [DURATION_MS=<ms>] [VOLTAGE_LIMIT=<raw>]`

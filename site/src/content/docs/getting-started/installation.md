@@ -112,6 +112,19 @@ FOCI release builds are published as GitHub Release assets on
 `trace` only when you specifically need the USB trace-capture stream for
 diagnostics).
 
+The six active diagnostic test commands (see the G-code reference) are
+compiled out of these images. To use them, build the firmware yourself
+with the `diagnostics` feature:
+
+```sh
+cargo build -p ouroboros-fw --release --target thumbv7em-none-eabihf --features diagnostics
+cargo build -p openffboard-fw --release --target thumbv7em-none-eabi --features diagnostics
+```
+
+On firmware built without the feature, `klipper-foci-diagnostics` reports
+that the firmware was built without the diagnostics feature and names the
+missing commands.
+
 With Katapult already resident on the board (step 1), flashing FOCI itself
 never needs DFU or the BOOT/RESET buttons again. Katapult's own
 `flashtool.py` handles it over the serial connection.
