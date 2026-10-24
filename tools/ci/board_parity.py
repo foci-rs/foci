@@ -211,11 +211,6 @@ def _names(section: dict) -> set[str]:
 
 
 def check_diagnostics_state(board: str, dictionary: dict, enabled: bool) -> list[str]:
-    """Return messages when a board's diagnostic surface disagrees with ``enabled``.
-
-    The diagnostic commands and replies must all be present when enabled and all
-    absent otherwise; the commissioning resistance replies must be present either way.
-    """
     commands = _names(dictionary.get("commands", {}))
     replies = _names(dictionary.get("responses", {}))
     state = "on" if enabled else "off"
@@ -237,7 +232,6 @@ def check_diagnostics_state(board: str, dictionary: dict, enabled: bool) -> list
 def check_diagnostics_boards(
     dictionaries: dict[str, dict], enabled: bool, only: str | None = None
 ) -> list[str]:
-    """Check the diagnostics state of every board, or just ``only`` when given."""
     problems = []
     for board, dictionary in dictionaries.items():
         if only is None or board == only:

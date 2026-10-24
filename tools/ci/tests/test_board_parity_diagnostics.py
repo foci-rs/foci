@@ -1,5 +1,3 @@
-"""Unit tests for the board parity gate's diagnostics-state assertion."""
-
 import board_parity
 
 COMMANDS = (
