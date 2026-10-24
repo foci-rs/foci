@@ -90,6 +90,26 @@ ALLOWED_ENUM_CONTENT_DIFFERENCES = frozenset({"pin"})
 
 REQUIRED_STATIC_STRINGS = frozenset({"TMC current limit invalid"})
 
+DIAGNOSTIC_COMMANDS = (
+    "tmc_current_step_test",
+    "tmc_current_vector_step_test",
+    "tmc_current_torque_sample_test",
+    "tmc_position_torque_offset_sample_test",
+    "tmc_voltage_step_test",
+    "tmc_resistance_test",
+)
+DIAGNOSTIC_REPLIES = (
+    "foci_current_step_result",
+    "foci_current_vector_step_result",
+    "foci_current_torque_sample_pid_result",
+    "foci_current_torque_sample_result",
+    "foci_current_torque_sample_detail_result",
+    "foci_voltage_step_result",
+    "foci_voltage_step_detail_result",
+    "foci_resistance_profile",
+)
+COMMISSIONING_REPLIES = ("foci_resistance_run", "foci_resistance_axis")
+
 
 def _compare_key_sets(kind: str, off: dict, our: dict) -> list[str]:
     problems = []
@@ -183,6 +203,45 @@ def compare_dictionaries(openffboard: dict, ouroboros: dict) -> list[str]:
     problems += _check_required_static_strings("OpenFFBoard", openffboard.get("enumerations", {}))
     problems += _check_required_static_strings("Ouroboros", ouroboros.get("enumerations", {}))
     problems += _compare_metadata(openffboard, ouroboros)
+    return problems
+
+
+def _names(section: dict) -> set[str]:
+    return {signature.split(" ", 1)[0] for signature in section}
+
+
+def check_diagnostics_state(board: str, dictionary: dict, enabled: bool) -> list[str]:
+    """Return messages when a board's diagnostic surface disagrees with ``enabled``.
+
+    The diagnostic commands and replies must all be present when enabled and all
+    absent otherwise; the commissioning resistance replies must be present either way.
+    """
+    commands = _names(dictionary.get("commands", {}))
+    replies = _names(dictionary.get("responses", {}))
+    state = "on" if enabled else "off"
+    problems = []
+    for name in DIAGNOSTIC_COMMANDS:
+        if (name in commands) != enabled:
+            problems.append(f"{board} command {name!r} wrong with diagnostics {state}")
+    for name in DIAGNOSTIC_REPLIES:
+        if (name in replies) != enabled:
+            problems.append(f"{board} reply {name!r} wrong with diagnostics {state}")
+    for name in COMMISSIONING_REPLIES:
+        if name not in replies:
+            problems.append(
+                f"{board} commissioning reply {name!r} missing with diagnostics {state}"
+            )
+    return problems
+
+
+def check_diagnostics_boards(
+    dictionaries: dict[str, dict], enabled: bool, only: str | None = None
+) -> list[str]:
+    """Check the diagnostics state of every board, or just ``only`` when given."""
+    problems = []
+    for board, dictionary in dictionaries.items():
+        if only is None or board == only:
+            problems += check_diagnostics_state(board, dictionary, enabled)
     return problems
 
 
@@ -450,12 +509,27 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(DEFAULT_SHARED_OTG_SOURCE),
         help="path to the shared STM32 OTG driver source",
     )
+    parser.add_argument(
+        "--diagnostics",
+        choices=("on", "off"),
+        help="assert the diagnostic commands and replies are all present (on) or all absent (off)",
+    )
+    parser.add_argument(
+        "--only",
+        choices=("ouroboros", "openffboard"),
+        help="with --diagnostics, check only this board's ELF and skip pair-wise parity",
+    )
     args = parser.parse_args(argv)
+    if args.only is not None and args.diagnostics is None:
+        parser.error("--only requires --diagnostics")
+    only = {"ouroboros": "Ouroboros", "openffboard": "OpenFFBoard"}.get(args.only)
 
     for label, path in (
         ("OpenFFBoard", args.openffboard),
         ("Ouroboros", args.ouroboros),
     ):
+        if only is not None and label != only:
+            continue
         if not path.is_file():
             print(
                 f"error: {label} ELF not found at {path}\n"
@@ -478,8 +552,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     try:
-        openffboard = extract_dictionary(args.openffboard)
-        ouroboros = extract_dictionary(args.ouroboros)
+        openffboard = extract_dictionary(args.openffboard) if only != "Ouroboros" else {}
+        ouroboros = extract_dictionary(args.ouroboros) if only != "OpenFFBoard" else {}
     except ValueError as exc:
         print(
             f"error: {exc}\n"
@@ -490,7 +564,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 2
 
-    problems = compare_dictionaries(openffboard, ouroboros)
+    problems = [] if only is not None else compare_dictionaries(openffboard, ouroboros)
+    if args.diagnostics is not None:
+        problems += check_diagnostics_boards(
+            {"OpenFFBoard": openffboard, "Ouroboros": ouroboros},
+            args.diagnostics == "on",
+            only,
+        )
     problems += compare_runtime_task_priorities(
         args.openffboard_source.read_text(), args.ouroboros_source.read_text()
     )
