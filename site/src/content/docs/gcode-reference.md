@@ -131,9 +131,9 @@ active.
 Runs a bounded, deliberate excitation of the motor or current loop.
 
 These commands exist only in firmware built with `--features diagnostics`.
-On firmware built without it, the diagnostics package reports that the
-firmware was built without the diagnostics feature, rebuild with
-`--features diagnostics`, and lists the missing commands. The passive
+On firmware built without it, these commands are not registered, and the
+diagnostics package logs one line at connect saying to rebuild with
+`--features diagnostics` and listing the missing commands. The passive
 commands above are always available.
 
 #### FOCI_CURRENT_STEP_TEST
