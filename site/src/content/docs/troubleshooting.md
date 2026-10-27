@@ -37,12 +37,44 @@ gains from a single quick measurement taken during `FOCI_SETUP`, not
 the fuller search `FOCI_AUTOTUNE` does. Run `FOCI_AUTOTUNE` before
 judging motion quality.
 
+## Reading the debug log
+
+The console shows a short summary. The detail behind a failure, such as
+the search ladder, error names and safety-fault details, goes to
+`klippy.log` only when you enable it:
+
+```
+[foci]
+debug: True
+```
+
+Restart Klipper, repeat the failing command, and read the FOCI lines in
+`klippy.log`. Include them when you report a problem.
+
+## Idle voltage limit reads 1024
+
+`DUMP_FOCI` taken while the motor is idle shows a voltage limit of 1024
+(3.1%), not your configured `voltage_limit`. The firmware drops to this
+safe value when the motor is idle, and writes your `voltage_limit` when
+homing starts. To see the configured value, read `printer.cfg`, or run
+`DUMP_FOCI` after the axis has homed.
+
 ## Manual tuning
 
 `FOCI_AUTOTUNE` computes gains automatically, but every
 `[foci <stepper>]` PID field is a normal config value you can set
 directly. This project ran on hand-tuned values for a long time before
 autotune existed.
+
+### Set the gains by hand
+
+If autotune keeps failing on your machine, write the gains yourself.
+Set `autotune_status: tuned` together with `pid_velocity_p`,
+`pid_velocity_i`, `pid_velocity_limit`, `pid_position_p` and
+`pid_position_i`. With `autotune_status: commissioned`, FOCI ignores
+these fields. FOCI_SETUP must have run first. `FOCI_SET_GAINS` is faster
+for experiments, but its values last only until the axis homes again.
+Copy what works into `printer.cfg`.
 
 ### PID gains
 

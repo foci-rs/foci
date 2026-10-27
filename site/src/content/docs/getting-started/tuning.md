@@ -86,6 +86,36 @@ cases:
   FOCI_AUTOTUNE STEPPER=<stepper>
   ```
 
+## Small or light machines
+
+On a small bed or a low-inertia axis, start with these settings.
+
+- **`TUNE_VELOCITY` and `TRAVEL`.** Pass a speed in mm/s and a stroke in
+  mm. FOCI lowers speeds above two thirds of `max_velocity` to that. See
+  [FOCI_AUTOTUNE](/gcode-reference/#foci_autotune).
+
+  ```gcode
+  FOCI_AUTOTUNE STEPPER=stepper_x TUNE_VELOCITY=100 TRAVEL=80
+  ```
+
+- **`max_velocity`.** FOCI caps the tuning speed at two thirds of
+  Klipper's `max_velocity`, which is also the default, and clamps the
+  24 ms startup allowance on each velocity step to `max_velocity`. A low
+  `max_velocity` lowers both limits. If a tune stops on the velocity
+  limit, raise `max_velocity` in `[printer]` for the tune.
+- **`max_accel`.** FOCI sends it with the tune request, and the position
+  tune uses it as the acceleration of its moves.
+
+`SET_VELOCITY_LIMIT` changes these live with `VELOCITY=` and `ACCEL=`.
+`MAX_VELOCITY=` is not a parameter, and Klipper ignores it without an
+error.
+
+To see why a run failed, set `debug: True` in `[foci]` and read
+`klippy.log`. See [Troubleshooting](/troubleshooting/#reading-the-debug-log).
+
+If the tune still fails, set the gains by hand. See
+[Manual tuning](/troubleshooting/#set-the-gains-by-hand).
+
 ## Validate the result
 
 `FOCI_AUTOTUNE` checks how each motor responds on its own. It does not

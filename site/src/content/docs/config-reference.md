@@ -19,7 +19,11 @@ run_current:
 encoder_ppr:
 #   Encoder pulses per revolution. Must be provided.
 #voltage_limit: 16000
-#   Raw TMC4671 voltage-limit register value, 0 to 32767.
+#   Raw TMC4671 voltage-limit register value, 0 to 32767. Caps the
+#   voltage the driver can apply to the motor. The default of 16000 is
+#   about 49% of the full scale. While the motor is idle the firmware
+#   holds the limit at a safe-state value of 1024 (3.1%), so DUMP_FOCI
+#   shows 1024 at rest.
 #encoder_direction: default
 #   Set to `reversed` if FOCI_SELFTEST reports "encoder_direction
 #   looks inverted".
@@ -55,7 +59,16 @@ encoder_ppr:
 #   Outer position/velocity loop gains, 0 to 32767 each
 #   (pid_velocity_limit up to 2147483647). Written automatically by
 #   FOCI_AUTOTUNE. Set all four PID fields together if overriding
-#   manually.
+#   manually. FOCI uses them only when autotune_status is `tuned`.
+#autotune_status:
+#   Written by FOCI_SETUP (`commissioned`) and FOCI_AUTOTUNE (`tuned`).
+#   With `commissioned`, FOCI ignores the pid_position_*, pid_velocity_*
+#   and pid_velocity_limit fields. To run on gains you set by hand, set
+#   this to `tuned` and provide pid_velocity_p, pid_velocity_i,
+#   pid_velocity_limit, pid_position_p and pid_position_i. FOCI_SETUP
+#   must have run first, because `tuned` also needs the inner-loop gains
+#   and the identified_* values it writes. If any field is missing, FOCI
+#   logs a warning and the motor cannot be enabled until FOCI_SETUP runs.
 #torque_filter_hz:
 #flux_filter_hz:
 #velocity_filter_hz:
@@ -77,5 +90,9 @@ section. Omit this section entirely if you don't need it.
 ```
 [foci]
 #debug: False
-#   Enables verbose debug logging.
+#   Writes extra detail to klippy.log, never to the console. FOCI_SETUP,
+#   FOCI_SELFTEST, homing and FOCI_AUTOTUNE each add detail lines. For
+#   FOCI_AUTOTUNE these include the search ladder, the error name behind
+#   a failed campaign, and safety-fault details. Restart Klipper after
+#   changing it.
 ```
