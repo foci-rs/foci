@@ -185,8 +185,6 @@ def default_variants(workspace_root: Path) -> list[BoardVariant]:
         ("openffboard-fw", "thumbv7em-none-eabi", 16_384, 60 * 1024),
         ("ouroboros-fw", "thumbv7em-none-eabihf", 16_384, 200 * 1024),
     )
-    # CI copies each release ELF out of the target-triple output path into
-    # this directory; see rtic-future-gate-artifacts in ci.yml.
     artifact_dir = workspace_root / "target" / "rtic-future-gate"
     variants = []
     for package, _target, future_max, free_min in boards:

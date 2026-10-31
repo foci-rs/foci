@@ -30,8 +30,6 @@ class FrameBudget:
     optional: bool = False
 
 
-# These budgets cover the three frames implicated. They are pinned
-# from the release ELF; re-pin only if the gate fails.
 FRAME_BUDGETS = (
     FrameBudget("main", "main", 38_000, exact_symbol=True),
     FrameBudget(
@@ -115,12 +113,7 @@ def check_budget(label: str, measured: int, maximum: int) -> str | None:
 
 
 def require_marker_symbol(disassembly: str) -> None:
-    """Reject an ELF in which the stack-marker function was inlined away.
-
-    The marker is the integral terminal emission path; without a symbol for
-    it the frame budgets would measure nothing and the gate would silently
-    pass.
-    """
+    """Reject an ELF in which the stack-marker function was inlined away."""
 
     for line in disassembly.splitlines():
         match = LABEL_RE.match(line)
