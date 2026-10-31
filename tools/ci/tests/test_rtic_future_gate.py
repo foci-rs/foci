@@ -188,14 +188,12 @@ def test_check_variant_flags_free_ram_below_floor(tmp_path):
     assert "below 204800-byte floor" in failures[0]
 
 
-def test_default_variants_covers_both_boards_and_variants(tmp_path):
+def test_default_variants_covers_both_boards(tmp_path):
     variants = rtic_future_gate.default_variants(tmp_path)
     labels = {(v.board, v.variant) for v in variants}
     assert labels == {
         ("openffboard-fw", "release"),
-        ("openffboard-fw", "trace"),
         ("ouroboros-fw", "release"),
-        ("ouroboros-fw", "trace"),
     }
 
 

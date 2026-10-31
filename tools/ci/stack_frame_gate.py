@@ -31,15 +31,7 @@ class FrameBudget:
 
 
 # These budgets cover the three frames implicated. They are pinned
-# from the `--features trace` release ELF; CI must build that exact feature
-# set immediately before invoking this gate.
-#
-# Re-pinned 2026-08-15: main and request-handler frames are
-# byte-identical between the prior trace-velocity-sweep build and the
-# current `--features trace` build (37,320 / 18,148); no change to
-# stack usage. These match the trace build that ran the campaign on
-# hardware without overflow. The prior 37,000/7,000 values predated
-# earlier growth and were already exceeded.
+# from the release ELF; re-pin only if the gate fails.
 FRAME_BUDGETS = (
     FrameBudget("main", "main", 38_000, exact_symbol=True),
     FrameBudget(

@@ -12,15 +12,15 @@ Two measurements per board/build-variant combination:
 
 Thresholds are pinned with headroom above measured baselines (2026-09-08):
 
-    OpenFFBoard: future <= 16,384 B (measured 4,864 B release, 4,880 B trace)
-                 free SRAM >= 60 KiB (measured 102,988 B release, 91,140 B trace)
-    Ouroboros:   future <= 16,384 B (measured 4,936 B release, 4,976 B trace)
-                 free SRAM >= 200 KiB (measured 279,340 B release, 267,460 B trace)
+    OpenFFBoard: future <= 16,384 B (measured 4,864 B release)
+                 free SRAM >= 60 KiB (measured 102,988 B release)
+    Ouroboros:   future <= 16,384 B (measured 4,936 B release)
+                 free SRAM >= 200 KiB (measured 279,340 B release)
 
 To refresh a future-size baseline, capture nightly build output with:
 
     RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build -p <board> \\
-        --release --target <target> [--features trace] \\
+        --release --target <target> \\
         > type-sizes.txt 2>&1
 """
 
@@ -193,7 +193,7 @@ def default_variants(workspace_root: Path) -> list[BoardVariant]:
     variants = []
     for package, _target, future_max, free_min in boards:
         board_dir = workspace_root / "boards" / package
-        for build_variant, features_suffix in (("release", ""), ("trace", "-trace")):
+        for build_variant, features_suffix in (("release", ""),):
             variants.append(
                 BoardVariant(
                     board=package,

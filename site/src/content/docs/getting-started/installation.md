@@ -108,9 +108,7 @@ make -j4
 
 FOCI release builds are published as GitHub Release assets on
 [`foci-rs/foci`](https://github.com/foci-rs/foci/releases), named
-`ouroboros-fw-v<version>-<flavor>.bin` (`<flavor>` is `prod` for normal use,
-`trace` only when you specifically need the USB trace-capture stream for
-diagnostics).
+`ouroboros-fw-v<version>.bin`.
 
 The six active diagnostic test commands (see the G-code reference) are
 compiled out of these images. To use them, build the firmware yourself
@@ -145,10 +143,10 @@ On the Pi:
 
    ```sh
    cd ~
-   curl -LO "https://github.com/foci-rs/foci/releases/download/v${FOCI_VERSION}/ouroboros-fw-v${FOCI_VERSION}-prod.bin"
-   curl -LO "https://github.com/foci-rs/foci/releases/download/v${FOCI_VERSION}/ouroboros-fw-v${FOCI_VERSION}-prod.bin.sha256"
+   curl -LO "https://github.com/foci-rs/foci/releases/download/v${FOCI_VERSION}/ouroboros-fw-v${FOCI_VERSION}.bin"
+   curl -LO "https://github.com/foci-rs/foci/releases/download/v${FOCI_VERSION}/ouroboros-fw-v${FOCI_VERSION}.bin.sha256"
 
-   sha256sum -c "ouroboros-fw-v${FOCI_VERSION}-prod.bin.sha256"
+   sha256sum -c "ouroboros-fw-v${FOCI_VERSION}.bin.sha256"
    ```
 
 ### Flash
@@ -164,7 +162,7 @@ On the Pi:
    ```sh
    python3 ~/katapult/scripts/flashtool.py \
      -d /dev/serial/by-id/usb-katapult_stm32h723xx_<serial>-if00 \
-     -f ~/ouroboros-fw-v${FOCI_VERSION}-prod.bin \
+     -f ~/ouroboros-fw-v${FOCI_VERSION}.bin \
      -v
    ```
 
