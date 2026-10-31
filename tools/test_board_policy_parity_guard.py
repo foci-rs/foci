@@ -89,15 +89,15 @@ def test_ouroboros_emit_metadata_reports_real_values_not_placeholders():
     text = read(OUROBOROS_USB_TRACE)
     emit_metadata = extract_fn(text, "emit_metadata")
 
+    policy = read(Path("boards/ouroboros-fw/src/usb_trace_policy.rs"))
     for declaration in [
-        "const CRITICAL_HZ: u32 = 1000;",
-        "const CONTROL_DETAIL_HZ: u32 = 500;",
+        "const CONTROL_DETAIL_HZ: u32 = 100;",
         "const STATUS_HZ: u32 = 10;",
     ]:
-        assert declaration in text, f"missing {declaration}"
+        assert declaration in policy, f"missing {declaration}"
 
     assert "skipped_sample_counter_count: 3" in emit_metadata
-    assert "critical_hz: CRITICAL_HZ" in emit_metadata
+    assert "critical_hz: trace_mode().critical_hz()" in emit_metadata
     assert "control_detail_hz: CONTROL_DETAIL_HZ" in emit_metadata
     assert "status_hz: STATUS_HZ" in emit_metadata
     for field in [
