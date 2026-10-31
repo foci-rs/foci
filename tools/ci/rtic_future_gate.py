@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gate the size of each board's specialized RTIC `tmc_control` future.
 
-Two measurements per board/build-variant combination:
+Two measurements per board:
 
 - The `tmc_control` async-fn future's total layout size, from
   `-Zprint-type-sizes` output captured during a nightly build (this flag
@@ -10,12 +10,12 @@ Two measurements per board/build-variant combination:
   (via `size`) and the SRAM region length declared in the board's
   `memory.x` linker script.
 
-Thresholds are pinned with headroom above measured baselines (2026-09-08):
+Thresholds are pinned with headroom above measured baselines (2026-10-30):
 
-    OpenFFBoard: future <= 16,384 B (measured 4,864 B release)
-                 free SRAM >= 60 KiB (measured 102,988 B release)
-    Ouroboros:   future <= 16,384 B (measured 4,936 B release)
-                 free SRAM >= 200 KiB (measured 279,340 B release)
+    OpenFFBoard: future <= 16,384 B (measured 4,960 B release)
+                 free SRAM >= 60 KiB (measured 85,708 B release)
+    Ouroboros:   future <= 16,384 B (measured 5,120 B release)
+                 free SRAM >= 200 KiB (measured 260,236 B release)
 
 To refresh a future-size baseline, capture nightly build output with:
 
@@ -48,7 +48,7 @@ SIZE_SUFFIX_RE = re.compile(r"^(?P<value>\d+)\s*(?P<suffix>[KkMm]?)$")
 
 @dataclass(frozen=True)
 class BoardVariant:
-    """One board/build-variant combination to gate."""
+    """One board build to gate."""
 
     board: str
     variant: str
@@ -147,7 +147,7 @@ def run_size(elf_path: Path) -> str:
 
 
 def check_variant(variant: BoardVariant) -> list[str]:
-    """Measure one board/variant combination and return actionable failure lines."""
+    """Measure one board build and return actionable failure lines."""
 
     type_sizes_text = variant.type_sizes_path.read_text()
     future_bytes = parse_future_bytes(type_sizes_text, variant.task_path)
@@ -179,16 +179,14 @@ def check_variant(variant: BoardVariant) -> list[str]:
 
 
 def default_variants(workspace_root: Path) -> list[BoardVariant]:
-    """Return the four board/variant combinations this gate checks by default."""
+    """Return the per-board release builds this gate checks by default."""
 
     boards = (
         ("openffboard-fw", "thumbv7em-none-eabi", 16_384, 60 * 1024),
         ("ouroboros-fw", "thumbv7em-none-eabihf", 16_384, 200 * 1024),
     )
-    # Cargo builds both variants of a board into the same target-triple output
-    # path, so a build's ELF must be copied out under a variant-specific name
-    # before the next build overwrites it. CI does this copy immediately
-    # after each build; see rtic-future-gate-artifacts in ci.yml.
+    # CI copies each release ELF out of the target-triple output path into
+    # this directory; see rtic-future-gate-artifacts in ci.yml.
     artifact_dir = workspace_root / "target" / "rtic-future-gate"
     variants = []
     for package, _target, future_max, free_min in boards:
@@ -211,7 +209,7 @@ def default_variants(workspace_root: Path) -> list[BoardVariant]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Check all board/variant tmc_control future-size and free-SRAM budgets."""
+    """Check all boards' tmc_control future-size and free-SRAM budgets."""
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(

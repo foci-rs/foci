@@ -14,7 +14,7 @@ from pathlib import Path
 DEFAULT_ELF = Path("target/thumbv7em-none-eabi/release/openffboard-fw")
 LABEL_RE = re.compile(r"^[0-9a-fA-F]+ <(.+)>:$")
 STACK_SUB_RE = re.compile(r"\bsub(?:\.w)?\s+sp,\s*(?:sp,\s*)?#(0x[0-9a-fA-F]+|[0-9]+)\b")
-TRACE_ONLY_SYMBOL = re.compile(
+STACK_MARKER_SYMBOL = re.compile(
     r"foci_firmware::commissioning::CommissioningEngine>?::emit_integral_terminal_trace::"
 )
 
@@ -114,14 +114,19 @@ def check_budget(label: str, measured: int, maximum: int) -> str | None:
     return f"{label}: {measured}-byte frame exceeds {maximum}-byte budget"
 
 
-def require_trace_artifact(disassembly: str) -> None:
-    """Reject an ELF that does not contain the trace-only terminal emission path."""
+def require_marker_symbol(disassembly: str) -> None:
+    """Reject an ELF in which the stack-marker function was inlined away.
+
+    The marker is the integral terminal emission path; without a symbol for
+    it the frame budgets would measure nothing and the gate would silently
+    pass.
+    """
 
     for line in disassembly.splitlines():
         match = LABEL_RE.match(line)
-        if match is not None and TRACE_ONLY_SYMBOL.search(match.group(1)):
+        if match is not None and STACK_MARKER_SYMBOL.search(match.group(1)):
             return
-    raise ValueError("ELF does not contain the trace-only stack marker")
+    raise ValueError("ELF does not contain the stack marker symbol")
 
 
 def disassemble(elf_path: Path) -> str:
@@ -164,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         output = disassemble(args.elf)
-        require_trace_artifact(output)
+        require_marker_symbol(output)
         measurements = measure_budgets(output, FRAME_BUDGETS)
     except (OSError, subprocess.CalledProcessError, ValueError, RuntimeError) as error:
         print(f"error: {error}", file=sys.stderr)

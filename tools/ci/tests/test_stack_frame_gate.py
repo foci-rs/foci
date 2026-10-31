@@ -37,31 +37,31 @@ def test_rejects_missing_named_frame():
         stack_frame_gate.extract_frame_bytes(DISASSEMBLY, "missing::frame")
 
 
-def test_rejects_an_elf_without_the_trace_only_stack_marker():
-    with pytest.raises(ValueError, match="trace-only stack marker"):
-        stack_frame_gate.require_trace_artifact(DISASSEMBLY)
+def test_rejects_an_elf_without_the_stack_marker_symbol():
+    with pytest.raises(ValueError, match="stack marker symbol"):
+        stack_frame_gate.require_marker_symbol(DISASSEMBLY)
 
 
-def test_accepts_an_elf_with_the_trace_only_stack_marker():
-    trace_label = (
+def test_accepts_an_elf_with_the_stack_marker_symbol():
+    marker_label = (
         "080268d4 <foci_firmware::commissioning::CommissioningEngine::"
         "emit_integral_terminal_trace::{{closure}}>:\n"
     )
-    trace_disassembly = DISASSEMBLY + trace_label + (" 80268d4: b081          sub sp, #0x4\n")
+    marker_disassembly = DISASSEMBLY + marker_label + (" 80268d4: b081          sub sp, #0x4\n")
 
-    stack_frame_gate.require_trace_artifact(trace_disassembly)
+    stack_frame_gate.require_marker_symbol(marker_disassembly)
 
 
-def test_accepts_the_trace_only_marker_in_the_bracketed_demangling():
-    trace_label = (
+def test_accepts_the_stack_marker_in_the_bracketed_demangling():
+    marker_label = (
         "0809ab36 <<foci_firmware::commissioning::CommissioningEngine>::"
         "emit_integral_terminal_trace::<foci_firmware::commissioning::backend::"
         "SharedCommissioningBackend<embedded_hal_bus::spi::exclusive::ExclusiveDevice>>::"
         "{{closure}}>:\n"
     )
-    trace_disassembly = DISASSEMBLY + trace_label + (" 809ab36: b081          sub sp, #0x4\n")
+    marker_disassembly = DISASSEMBLY + marker_label + (" 809ab36: b081          sub sp, #0x4\n")
 
-    stack_frame_gate.require_trace_artifact(trace_disassembly)
+    stack_frame_gate.require_marker_symbol(marker_disassembly)
 
 
 def test_an_optional_budget_is_skipped_when_its_frame_was_inlined():
