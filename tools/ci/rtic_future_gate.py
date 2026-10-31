@@ -191,20 +191,19 @@ def default_variants(workspace_root: Path) -> list[BoardVariant]:
     variants = []
     for package, _target, future_max, free_min in boards:
         board_dir = workspace_root / "boards" / package
-        for build_variant, features_suffix in (("release", ""),):
-            variants.append(
-                BoardVariant(
-                    board=package,
-                    variant=build_variant,
-                    task_path="app::tmc_control",
-                    memory_x_region="RAM",
-                    future_max_bytes=future_max,
-                    free_ram_min_bytes=free_min,
-                    type_sizes_path=workspace_root / f"{package}{features_suffix}-type-sizes.txt",
-                    elf_path=artifact_dir / f"{package}{features_suffix}",
-                    memory_x_path=board_dir / "memory.x",
-                )
+        variants.append(
+            BoardVariant(
+                board=package,
+                variant="release",
+                task_path="app::tmc_control",
+                memory_x_region="RAM",
+                future_max_bytes=future_max,
+                free_ram_min_bytes=free_min,
+                type_sizes_path=workspace_root / f"{package}-type-sizes.txt",
+                elf_path=artifact_dir / package,
+                memory_x_path=board_dir / "memory.x",
             )
+        )
     return variants
 
 
