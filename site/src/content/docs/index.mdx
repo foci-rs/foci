@@ -41,8 +41,9 @@ Kalico. Klipper's planner, G-code and macros work as they always have.
   </Card>
   <Card title="Commissions itself" icon="setting">
     `FOCI_SELFTEST` checks wiring and encoder, `FOCI_SETUP` identifies the
-    motor's resistance and inductance, and `FOCI_AUTOTUNE` measures each axis
-    and computes its control gains. No hand-tuning.
+    motor's resistance and inductance, and the foci-tune web UI measures each
+    axis and guides you to its control gains. You approve each gain, and the
+    result pastes into `printer.cfg`.
   </Card>
   <Card title="Sensorless homing" icon="approve-check">
     Your printer homes by detecting a stall with the motor encoders. No endstop
@@ -81,10 +82,11 @@ Kalico. Klipper's planner, G-code and macros work as they always have.
 <Steps>
 
 1. **Flash the firmware.** Load Katapult once, then flash FOCI through it.
-2. **Configure Klipper.** Add the `klipper-foci` module and a `[foci <stepper>]`
-   section with your run current and encoder resolution.
+2. **Configure Klipper.** Install foci-tune and the `klipper-foci` module, and
+   add a `[foci <stepper>]` section with your run current and encoder
+   resolution.
 3. **Bring up and tune.** Self-test the wiring, run `FOCI_SETUP` to identify the
-   motor, then let `FOCI_AUTOTUNE` tune each axis.
+   motor, then tune each axis in the foci-tune web UI.
 
 </Steps>
 
