@@ -4,13 +4,14 @@ description: Install FOCI firmware on an Ouroboros board.
 ---
 
 This page covers a from-scratch install of FOCI on an Ouroboros
-(STM32H723ZG) board wired to a Klipper host running on a Raspberry Pi. Three
+(STM32H723ZG) board wired to a Klipper host running on a Raspberry Pi. Four
 steps:
 
 1. Flash the [Katapult](https://github.com/Arksine/katapult) bootloader onto
    the board (one-time, over USB DFU).
 2. Download and flash the FOCI firmware through Katapult.
-3. Install the `klipper-foci` host module.
+3. Install the foci-tune tuning service.
+4. Install the `klipper-foci` host module.
 
 ## Prerequisites
 
@@ -183,7 +184,32 @@ On the Pi:
 To reflash later, for a firmware update, repeat the Download and Flash
 steps. Katapult is already there waiting.
 
-## 3. Installing the FOCI Klipper module
+## 3. Installing foci-tune
+
+foci-tune is the service you tune with later. It runs on the Pi next to
+Klipper and Moonraker and has a browser UI. Run this on the printer's Pi
+as your normal user, not root, while no print is active:
+
+```sh
+curl -sL https://raw.githubusercontent.com/foci-rs/foci-tune/main/install.sh | bash
+```
+
+This installs foci-tune into `~/foci-tune`, sets it up as a systemd service
+and registers it with Moonraker's `update_manager`, like the Klipper module
+below.
+
+:::caution
+- The installer runs `sudo`, so it may ask for your password.
+- It restarts Moonraker.
+- Updates from Mainsail or Fluidd restart the foci-tune service, even in the
+  middle of a tuning run. Update only when no run is active.
+:::
+
+When it finishes, open `http://<pi-address>:7130`. See
+[Tuning](/getting-started/tuning/) for how to use it. The service moves the
+toolhead when you start a run, so read that page before your first tune.
+
+## 4. Installing the FOCI Klipper module
 
 FOCI needs a small Python module (`klipper-foci`) installed into Klipper's
 `klippy-env` so Klipper knows how to talk to the FOCI MCU. Run this on the
