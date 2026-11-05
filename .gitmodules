@@ -25,3 +25,6 @@
 [submodule "host/foci-trace"]
 	path = host/foci-trace
 	url = git@github.com:foci-rs/foci-trace.git
+[submodule "host/foci-tune"]
+	path = host/foci-tune
+	url = git@github.com:foci-rs/foci-tune.git
