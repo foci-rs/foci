@@ -1,0 +1,25 @@
+{
+  "name": "gcode",
+  "scopeName": "source.gcode",
+  "patterns": [
+    { "name": "comment.line.semicolon.gcode", "match": ";.*$" },
+    { "name": "string.other.placeholder.gcode", "match": "<[^>\\n]+>" },
+    {
+      "match": "^\\s*([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": { "1": { "name": "entity.name.function.gcode" } }
+    },
+    {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)(=)",
+      "captures": {
+        "1": { "name": "variable.parameter.gcode" },
+        "2": { "name": "keyword.operator.assignment.gcode" }
+      }
+    },
+    {
+      "match": "(?<![A-Za-z0-9_])([A-Za-z])(?=-?\\d|<)",
+      "captures": { "1": { "name": "keyword.other.axis.gcode" } }
+    },
+    { "name": "constant.numeric.gcode", "match": "-?\\b\\d+(?:\\.\\d+)?\\b" },
+    { "name": "string.unquoted.gcode", "match": "(?<==)[^\\s;]+" }
+  ]
+}

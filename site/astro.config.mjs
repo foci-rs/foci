@@ -1,11 +1,17 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+
+const gcode = JSON.parse(
+  readFileSync(new URL('./src/grammars/gcode.tmLanguage.json', import.meta.url), 'utf8'),
+);
 
 export default defineConfig({
   site: 'https://foci.rs',
   integrations: [
     starlight({
       title: 'FOCI',
+      expressiveCode: { shiki: { langs: [gcode] } },
       description:
         'Field Oriented Control Interface — Klipper-compatible MCU firmware for TMC4671 FOC servo controllers.',
       logo: {
