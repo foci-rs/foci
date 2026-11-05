@@ -17,25 +17,77 @@ continuous or only shows up for a few seconds right after a move ends:
 
 ## Whine during movement
 
-A brief tone at some settings during
-[Tuning](/getting-started/tuning/)'s position-fine-tuning phase is a
-known artifact of that phase's own test moves, not motor damage. It
-stops on its own when `FOCI_AUTOTUNE` finishes and doesn't occur during
-normal printing.
+A brief tone at some settings during a [tune](/getting-started/tuning/)
+is a known artifact of the test moves, not motor damage. It stops on its
+own when the run ends and doesn't occur during normal printing.
 
-`FOCI_AUTOTUNE` gives you a good, safe result, though it can still land
-on a `pid_position_p` high enough to cause the buzzing-while-holding
-symptom above during regular use. If you'd prefer a different
-tracking-versus-quietness tradeoff, edit `pid_position_p` yourself at
-any time (see Manual tuning below): lower values settle less precisely
-but hold quieter.
+foci-tune can still land on a `pid_position_p` high enough to cause the
+buzzing-while-holding symptom above during regular use. If you'd prefer a
+different tracking-versus-quietness tradeoff, edit `pid_position_p`
+yourself at any time (see Manual tuning below): lower values settle less
+precisely but hold quieter.
 
 ## Rough or loud motion while printing
 
 An axis that never completed [Tuning](/getting-started/tuning/) runs on
-gains from a single quick measurement taken during `FOCI_SETUP`, not
-the fuller search `FOCI_AUTOTUNE` does. Run `FOCI_AUTOTUNE` before
+gains from a single quick measurement taken during `FOCI_SETUP`. The
+same is true if you pasted a foci-tune result but `autotune_status` is
+still `commissioned`, because FOCI ignores the pasted gains in that case.
+Check `autotune_status` in `DUMP_FOCI STEPPER=<stepper> TUNING=1`. Tune
+the axis, and set `autotune_status: tuned` with the pasted gains, before
 judging motion quality.
+
+## foci-tune
+
+### The UI does not load
+
+Open `http://<pi-address>:7130`. If the page does not load, check that
+the service is running:
+
+```sh
+systemctl status foci-tune
+journalctl -u foci-tune -e
+```
+
+Start it with `sudo systemctl start foci-tune`. If the unit is missing or
+will not start, run `sudo ~/foci-tune/foci-tune setup` again; it is safe to
+repeat.
+
+### A run is refused
+
+The UI states the reason. A run needs X, Y and Z homed, no print in
+progress, an axis that `FOCI_SETUP` has already run for, and an open FOCI
+trace device.
+
+### A run fails, or its result does not work
+
+The UI shows the reason a run failed. For the FOCI side, enable the debug
+log and read `klippy.log`; see [Reading the debug log](#reading-the-debug-log).
+If foci-tune's result does not work on your machine, set the gains by
+hand; see [Manual tuning](#set-the-gains-by-hand).
+
+### The trace device cannot be opened
+
+foci-tune reads the FOCI trace USB device. Setup installs a udev rule and
+adds the service user to `plugdev`. The group change applies to new
+logins, so log in again, or restart the service, after the installer
+runs. Run `sudo ~/foci-tune/foci-tune setup` again to repair the rule.
+
+### Find the results
+
+foci-tune stores every tune and run under the `foci-results` folder in
+Moonraker's `config` root. The UI lists them under **Sessions**.
+
+### The pasted gains have no effect, or Klipper refuses the config
+
+See [Apply the result](/getting-started/tuning/#apply-the-result): FOCI
+uses the pasted gains only with `autotune_status: tuned` and a
+`pid_velocity_limit`. If Klipper reports that a `SAVE_CONFIG` value
+conflicts with an included value, the same option is set both inside
+the `SAVE_CONFIG` block and in `printer.cfg` or an included file.
+Edit the explicitly set value to the gain you want, then restart. Do
+not restart first if a `SAVE_CONFIG` is still pending, because a
+restart discards it.
 
 ## Reading the debug log
 
@@ -61,15 +113,14 @@ homing starts. To see the configured value, read `printer.cfg`, or run
 
 ## Manual tuning
 
-`FOCI_AUTOTUNE` computes gains automatically, but every
-`[foci <stepper>]` PID field is a normal config value you can set
-directly. This project ran on hand-tuned values for a long time before
-autotune existed.
+foci-tune finds gains for you, but every `[foci <stepper>]` PID field is
+a normal config value you can set directly. This project ran on
+hand-tuned values for a long time before foci-tune existed.
 
 ### Set the gains by hand
 
-If autotune keeps failing on your machine, write the gains yourself.
-Set `autotune_status: tuned` together with `pid_velocity_p`,
+If foci-tune's result does not work on your machine, write the gains
+yourself. Set `autotune_status: tuned` together with `pid_velocity_p`,
 `pid_velocity_i`, `pid_velocity_limit`, `pid_position_p` and
 `pid_position_i`. With `autotune_status: commissioned`, FOCI ignores
 these fields. FOCI_SETUP must have run first. `FOCI_SET_GAINS` is faster
