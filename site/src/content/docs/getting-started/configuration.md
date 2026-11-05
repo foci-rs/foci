@@ -9,9 +9,10 @@ steppers. Ouroboros is a single STM32H723 MCU driving two stepper channels,
 so it needs one `[mcu]` section and one `[stepper_x]`/`[foci stepper_x]`
 pair per channel, not two separate MCUs.
 
-Tuned gains, encoder alignment, and everything else that `FOCI_AUTOTUNE`
-and `FOCI_SETUP` persist come from `SAVE_CONFIG` afterward. None of that
-belongs in this initial config.
+Encoder alignment and everything else that `FOCI_SETUP` persists come
+from `SAVE_CONFIG` afterward. The tuned gains come from
+[Tuning](/getting-started/tuning/). None of that belongs in this initial
+config.
 
 ## MCU
 
@@ -91,7 +92,7 @@ axis's `endstop_pin` as it is.
 requires.
 
 - **`run_current`** is in amps. Start at 50-80% of your motor's rated
-  phase current from its datasheet, then raise it later if `FOCI_AUTOTUNE`
+  phase current from its datasheet, then raise it later if tuning
   or your motion tests call for more headroom.
 - **`encoder_ppr`** is your encoder's pulses-per-revolution rating, read
   off the encoder's or motor's datasheet or nameplate. It has nothing to

@@ -97,5 +97,5 @@ G28 Y
 ```
 
 Each axis moves and homes correctly, but isn't tuned for production
-motion yet. Continue with [Tuning](/getting-started/tuning/) before
-printing.
+motion yet. Continue with [Tuning](/getting-started/tuning/) in the
+foci-tune web UI before printing.

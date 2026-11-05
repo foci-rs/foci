@@ -7,9 +7,9 @@ FOCI can home an axis by detecting the motion stall from the encoder,
 so that axis needs no endstop switch. Sensorless homing is optional.
 Physical endstops keep working, so skip this page if you use them.
 
-Do this after [Tuning](/getting-started/tuning/). The stall detector
-measures how far the axis lags behind its commanded position, and that
-lag depends on the tuned gains.
+Do this after [Tuning](/getting-started/tuning/) with foci-tune. The
+stall detector measures how far the axis lags behind its commanded
+position, and that lag depends on the tuned gains.
 
 ## Configure
 
