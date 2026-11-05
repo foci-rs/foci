@@ -23,7 +23,6 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: recursive
-          token: ${{ secrets.CARGO_PRIVATE_DEPS_TOKEN }}
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@master
         with:
@@ -31,11 +30,6 @@ jobs:
           targets: ${{ matrix.target }}
           components: llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
-      - name: Configure cargo for private foci-rs deps (fallback)
-        run: |
-          git config --global url."https://x-access-token:${{ secrets.CARGO_PRIVATE_DEPS_TOKEN }}@github.com/".insteadOf "https://github.com/"
-          mkdir -p ~/.cargo
-          printf '[net]\ngit-fetch-with-cli = true\n' >> ~/.cargo/config.toml
       - name: Install cargo-binutils
         run: cargo install cargo-binutils --locked
       - name: Derive release version from tag
