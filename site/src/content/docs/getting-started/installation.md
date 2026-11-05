@@ -220,9 +220,9 @@ curl -sL https://raw.githubusercontent.com/foci-rs/foci/main/install.sh | bash
 ```
 
 This detects Kalico vs. mainline Klipper, installs the package from the
-project's self-hosted index, places the loader shim in the right
-`klippy/extras` (or `klippy/plugins`) directory, and registers it with
-Moonraker's `update_manager` so it keeps itself updated going forward.
+release page, places the loader shim in the right `klippy/extras` (or
+`klippy/plugins`) directory, and registers it with Moonraker's
+`update_manager` so it keeps itself updated going forward.
 
 Restart the Klipper service after installing. `FIRMWARE_RESTART` only resets
 the MCU; it does not reload Klipper's Python modules. A newly installed
