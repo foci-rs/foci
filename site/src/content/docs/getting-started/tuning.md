@@ -1,131 +1,129 @@
 ---
 title: Tuning
-description: Run FOCI_AUTOTUNE to tune each axis for production motion.
+description: Tune each axis for production motion with the foci-tune service.
 ---
 
-`FOCI_AUTOTUNE` measures how an axis actually responds to motor commands
-and computes the position and speed control settings for your specific
-motor and mechanics. Run it once per axis after
-[Bring-up](/getting-started/bring-up/), before printing.
+foci-tune measures how an axis actually responds to motor commands and
+helps you pick the position and speed control gains for your specific
+motor and mechanics. It is a service on the Pi with a browser UI. Tune
+each axis once after [Bring-up](/getting-started/bring-up/), before
+printing. If foci-tune is not installed yet, see
+[Installation](/getting-started/installation/#3-installing-foci-tune).
 
 :::caution[Before you start]
-- Takes roughly 10 to 15 minutes per motor.
-- Homes and re-centers the toolhead repeatedly throughout the run,
-  automatically. No action needed from you.
+- foci-tune moves the toolhead. It does not home the printer, and it
+  starts a run only when you press a button. Every run moves the
+  toolhead along a 100 mm stroke at the speeds you set (100, 200 and
+  400 mm/s by default).
+- Keep the printer in view the whole time. The red **Kill** button at
+  the top of the UI is an emergency stop. Keep a hand on the printer's
+  own emergency stop as well.
+- Clear the bed and keep the toolhead path free.
 - The motor makes a range of sounds during tuning, including brief
   tones at some settings. This is expected.
-- The toolhead moves on its own throughout, in both small and larger
-  steps.
 :::
 
-## Run it
+## Before you tune
 
-```gcode
-FOCI_AUTOTUNE STEPPER=stepper_x
+- Run `FOCI_SETUP` for the axis (from Bring-up). foci-tune refuses to run
+  an axis that has no identified electrical model.
+- Home the printer. X, Y and Z must all be homed. Use the **Home** button
+  in the UI or run `G28`.
+- No print can be active.
+
+## Open the UI
+
+Open `http://<pi-address>:7130` in a browser. The sidebar has three
+pages: **Printer**, **Tune** and **Sessions**. Under **Tune**, choose
+**Guided**.
+
+## Tune an axis
+
+The guided tune has five steps, shown across the top: **Setup**,
+**Velocity P**, **Velocity I**, **Position P** and **Result**. You can
+open any step you have reached.
+
+1. **Setup.** Choose the stepper and the test speeds. foci-tune lowers
+   any speed that would take the path past Klipper's `max_velocity`. The
+   UI proposes a stroke for you in the **Path** card: a 100 mm stroke
+   centered on the bed. On CoreXY it runs diagonally, so the stroke
+   isolates the one motor you picked. Click **Next** to create the tune.
+2. **Velocity P, Velocity I, Position P.** Each step tries a series of
+   gains around the current value, one after another, and measures how
+   well the axis follows each one. Before a step runs, the card shows
+   the sweep: the starting value, how many repeats, the step size and
+   the lowest and highest gain. Click **Run** to start it. A table fills
+   in as the runs finish, with a status for each gain.
+3. **Choose a gain.** When a step finishes, the UI recommends a gain.
+   Click **Accept** to take it. The arrow next to **Accept** lets you
+   pick any measured gain instead, or enter a value. The chosen gain is
+   applied to the axis, and the next step starts from it. If the best
+   gain is at the edge of the range, you can try a lower or higher gain.
+4. **Result.** The last step shows the three chosen gains before and
+   after, and a **Printer config** card with the `[foci <stepper>]`
+   block.
+
+A step can pause when it needs your decision, for example when the
+damping of a gain could not be measured. The pause card shows the
+evidence. **Stop** ends the step, **Rerun** repeats the gain and
+**Continue** carries on. **Abandon tune** puts the axis back on the
+gains it had when the tune started.
+
+Run the tune once per axis. For the other axis, click **New tune**.
+
+## Apply the result
+
+The gains foci-tune applies are live only. Homing or a restart loads the
+gains from `printer.cfg` again. To keep the result, paste the block from
+the **Printer config** card (use the copy button) into the matching
+`[foci <stepper>]` section of `printer.cfg`:
+
+```ini
+[foci stepper_x]
+pid_velocity_p: <raw value>
+pid_velocity_i: <raw value>
+pid_position_p: <raw value>
+pid_position_i: <raw value>
+velocity_filter_hz: <Hz>
+torque_filter_hz: <Hz>
+position_filter_hz: <Hz>
+flux_filter_hz: <Hz>
 ```
 
-Run once for each axis. Requires `FOCI_SETUP` to have already run
-(from Bring-up). Does not require the axis to already be homed. This
-command homes itself as part of the run.
+The card shows the real values. Replace any lines that already exist
+rather than adding a second copy.
 
-## What happens
+FOCI uses the `pid_velocity_*` and `pid_position_*` fields only when the
+section has `autotune_status: tuned` and a `pid_velocity_limit`. The
+pasted block has neither. After `FOCI_SETUP` the status is
+`commissioned`, and FOCI ignores the pasted gains until you change it:
 
-1. **Homing and centering.** Before each of the phases below, the
-   printer homes X and Y and moves the toolhead to a safe position near
-   the center of the bed. This repeats several times over the run.
-2. **Finding a starting point.** The axis makes a series of small,
-   quick back-and-forth movements at increasing strength until it
-   reliably moves in both directions.
-3. **Confirming the result.** The axis repeats the same small movements
-   once more to check the result holds.
-4. **Testing recovery.** The axis runs at speed, then reverses
-   direction abruptly, and tuning checks how cleanly it recovers. This
-   runs for both directions.
-5. **Fine-tuning position holding.** The axis moves out and back
-   several times, at two speeds, at gradually increasing stiffness,
-   until it settles on values that hold position smoothly. This phase
-   is the one most likely to produce a brief tone at higher settings.
-   That's expected, not a fault.
+- Set `autotune_status: tuned`.
+- Add `pid_velocity_limit`, using the value of `commissioned_velocity_limit`
+  that `FOCI_SETUP` stored in the same section.
 
-## Results
+If the status is `tuned` and `pid_velocity_limit` is already set, only the
+pasted lines change. Then run `RESTART`. See
+[Config Reference](/config-reference/) for every field.
 
-A successful run reports:
+Set each option in one place only. If Klipper reports that a
+`SAVE_CONFIG` value conflicts with an included value, the option is set
+both in the `SAVE_CONFIG` block and elsewhere. Keep one copy and
+restart.
 
-```text
-FOCI_AUTOTUNE stepper_x: SUCCEEDED, tuned (velocity_p=755, velocity_i=256, position_p=199).
-```
-
-Repeat for the other axis. Any other result falls into one of four
-cases:
-
-- **Inconclusive.** Happens occasionally, not a problem. Run
-  `FOCI_AUTOTUNE` again for that axis.
-- **Rejected.** Run it again once for that axis. Try a different
-  `PROFILE` (`conservative`, `balanced`, `stiff`):
-
-  ```gcode
-  FOCI_AUTOTUNE STEPPER=<stepper> PROFILE=conservative
-  ```
-
-  If it still keeps rejecting, stop retrying. This looks like a
-  firmware tuning process issue that might require a firmware fix, not
-  something adjustable from `printer.cfg`.
-
-- **Hard failure** (a specific error naming what went wrong, for
-  example a resistance or inductance fault):
-
-  ```gcode
-  RESTART
-  FOCI_AUTOTUNE STEPPER=<stepper>
-  ```
-
-- **Safety fault.** The motor is disabled until Klipper restarts:
-
-  ```gcode
-  RESTART
-  FOCI_AUTOTUNE STEPPER=<stepper>
-  ```
-
-## Small or light machines
-
-On a small bed or a low-inertia axis, start with these settings.
-
-- **`TUNE_VELOCITY` and `TRAVEL`.** Pass a speed in mm/s and a stroke in
-  mm. FOCI lowers speeds above two thirds of `max_velocity` to that. See
-  [FOCI_AUTOTUNE](/gcode-reference/#foci_autotune).
-
-  ```gcode
-  FOCI_AUTOTUNE STEPPER=stepper_x TUNE_VELOCITY=100 TRAVEL=80
-  ```
-
-- **`max_velocity`.** FOCI caps the tuning speed at two thirds of
-  Klipper's `max_velocity`, which is also the default, and clamps the
-  24 ms startup allowance on each velocity step to `max_velocity`. A low
-  `max_velocity` lowers both limits. If a tune stops on the velocity
-  limit, raise `max_velocity` in `[printer]` for the tune.
-- **`max_accel`.** FOCI sends it with the tune request, and the position
-  tune uses it as the acceleration of its moves.
-
-`SET_VELOCITY_LIMIT` changes these live with `VELOCITY=` and `ACCEL=`.
-`MAX_VELOCITY=` is not a parameter, and Klipper ignores it without an
-error.
-
-To see why a run failed, set `debug: True` in `[foci]` and read
-`klippy.log`. See [Troubleshooting](/troubleshooting/#reading-the-debug-log).
-
-If the tune still fails, set the gains by hand. See
-[Manual tuning](/troubleshooting/#set-the-gains-by-hand).
+The UI keeps every tune under **Sessions**. The files are in the
+`foci-results` folder of Moonraker's `config` root.
 
 ## Validate the result
 
-`FOCI_AUTOTUNE` checks how each motor responds on its own. It does not
-run print-like paths, so a `SUCCEEDED` result doesn't prove your printer
-moves well at the speeds and accelerations you actually print at. Check
-that before trusting it.
+foci-tune checks how each motor responds on its own. It does not run
+print-like paths, so a finished tune doesn't prove your printer moves
+well at the speeds and accelerations you actually print at. Check that
+before trusting it.
 
-The new gains are live but not saved yet: `FOCI_AUTOTUNE` stages them
-for `SAVE_CONFIG`. Validate first. If the result is bad, `RESTART`
-discards the staged gains and you're back to where you started.
+Validate with the gains live, before you paste them into `printer.cfg`.
+If the result is bad, `RESTART` loads the gains from `printer.cfg` again
+and you're back to where you started.
 
 :::caution
 The toolhead moves at full print speed during these tests. Clear the
@@ -168,21 +166,16 @@ half your speed and acceleration, then at your target, then once at
   console during any pass. Afterwards, run `DUMP_FOCI STEPPER=<stepper>`,
   which only reads state, and look for stall or fault flags.
 
-If a pass fails, don't save. Lower the affected gains by 10 to 20%, as
-described under [Manual tuning](/troubleshooting/#manual-tuning), or run
-`FOCI_AUTOTUNE` again with `PROFILE=conservative`.
+If a pass fails, don't keep the result. Lower the affected gains by 10
+to 20%, as described under [Manual tuning](/troubleshooting/#manual-tuning),
+or tune the axis again.
 
-### 3. Save
+### 3. Keep the result
 
-Once the moves pass:
-
-```gcode
-SAVE_CONFIG
-```
-
-This restarts Klipper and loads the saved values. If
-buzzing or a loose stop shows up later, after a long print, lower
-`pid_position_p` a little rather than re-tuning.
+Once the moves pass, paste the block into `printer.cfg` and restart, as
+described under [Apply the result](#apply-the-result). If buzzing or a
+loose stop shows up later, after a long print, lower `pid_position_p`
+a little rather than re-tuning.
 
 ### 4. Other checks
 
@@ -191,6 +184,5 @@ buzzing or a loose stop shows up later, after a long print, lower
 - **Re-run input shaper calibration.** Tuning changes axis stiffness,
   which moves the resonance frequencies. Run `SHAPER_CALIBRATE`, or your
   usual routine, again and save the new shaper values.
-- **Re-tune after mechanical changes.** Run `FOCI_AUTOTUNE` again after
-  changing belts or belt tension, toolhead weight, `run_current`, or the
-  motor.
+- **Re-tune after mechanical changes.** Tune again after changing
+  belts or belt tension, toolhead weight, `run_current`, or the motor.
