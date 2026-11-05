@@ -2,7 +2,7 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 
 root := justfile_directory() / ".."
 repos := "shared/foci-tmc4671 shared/foci-klipper shared/foci-usb-stm32 shared/foci-firmware boards/openffboard-fw boards/ouroboros-fw"
-pinned := "ankyra shared/foci-tmc4671 shared/foci-klipper shared/foci-usb-stm32 shared/foci-firmware boards/openffboard-fw boards/ouroboros-fw host/klipper-foci host/foci-trace"
+pinned := "ankyra shared/foci-tmc4671 shared/foci-klipper shared/foci-usb-stm32 shared/foci-firmware boards/openffboard-fw boards/ouroboros-fw host/klipper-foci host/foci-trace host/foci-tune"
 
 default:
     @just --justfile {{ justfile() }} --list
