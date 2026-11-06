@@ -31,10 +31,10 @@ precisely but hold quieter.
 
 An axis that never completed [Tuning](/getting-started/tuning/) runs on
 gains from a single quick measurement taken during `FOCI_SETUP`. The
-same is true if you pasted a foci-tune result but `autotune_status` is
-still `commissioned`, because FOCI ignores the pasted gains in that case.
-Check `autotune_status` in `DUMP_FOCI STEPPER=<stepper> TUNING=1`. Tune
-the axis, and set `autotune_status: tuned` with the pasted gains, before
+same is true if you tuned the axis but did not save the result: the gains
+foci-tune applies are live only until the next home or restart. Check the
+gains in `DUMP_FOCI STEPPER=<stepper> TUNING=1` against the `pid_*` values
+in `printer.cfg`. Tune the axis, and paste and save the result, before
 judging motion quality.
 
 ## foci-tune
@@ -80,11 +80,13 @@ Moonraker's `config` root. The UI lists them under **Sessions**.
 
 ### The pasted gains have no effect, or Klipper refuses the config
 
-See [Apply the result](/getting-started/tuning/#apply-the-result): FOCI
-uses the pasted gains only with `autotune_status: tuned` and a
-`pid_velocity_limit`. If Klipper reports that a `SAVE_CONFIG` value
-conflicts with an included value, the same option is set both inside
-the `SAVE_CONFIG` block and in `printer.cfg` or an included file.
+See [Apply the result](/getting-started/tuning/#apply-the-result): the
+pasted block must replace the four gain keys in the `[foci <stepper>]`
+section, and the change takes effect after `RESTART`. Running `FOCI_SETUP`
+again replaces the pasted gains with its own. If Klipper reports that a
+`SAVE_CONFIG` value conflicts with an included value, the same option is
+set both inside the `SAVE_CONFIG` block and in `printer.cfg` or an
+included file.
 Edit the explicitly set value to the gain you want, then restart. Do
 not restart first if a `SAVE_CONFIG` is still pending, because a
 restart discards it.
@@ -120,12 +122,12 @@ hand-tuned values for a long time before foci-tune existed.
 ### Set the gains by hand
 
 If foci-tune's result does not work on your machine, write the gains
-yourself. Set `autotune_status: tuned` together with `pid_velocity_p`,
-`pid_velocity_i`, `pid_velocity_limit`, `pid_position_p` and
-`pid_position_i`. With `autotune_status: commissioned`, FOCI ignores
-these fields. FOCI_SETUP must have run first. `FOCI_SET_GAINS` is faster
-for experiments, but its values last only until the axis homes again.
-Copy what works into `printer.cfg`.
+yourself. Set `pid_velocity_p`, `pid_velocity_i`, `pid_position_p` and
+`pid_position_i` (and `pid_velocity_limit` if you need a different
+limit), then restart. FOCI_SETUP must have run first, because FOCI only
+runs a commissioned axis, and running it again replaces the values.
+`FOCI_SET_GAINS` is faster for experiments, but its values last only
+until the axis homes again. Copy what works into `printer.cfg`.
 
 ### PID gains
 

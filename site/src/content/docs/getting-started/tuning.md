@@ -93,17 +93,11 @@ flux_filter_hz: <Hz>
 The card shows the real values. Replace any lines that already exist
 rather than adding a second copy.
 
-FOCI uses the `pid_velocity_*` and `pid_position_*` fields only when the
-section has `autotune_status: tuned` and a `pid_velocity_limit`. The
-pasted block has neither. After `FOCI_SETUP` the status is
-`commissioned`, and FOCI ignores the pasted gains until you change it:
-
-- Set `autotune_status: tuned`.
-- Add `pid_velocity_limit`, using the value of `commissioned_velocity_limit`
-  that `FOCI_SETUP` stored in the same section.
-
-If the status is `tuned` and `pid_velocity_limit` is already set, only the
-pasted lines change. Then run `RESTART`. See
+`FOCI_SETUP` already wrote these four gain keys (they sit in the
+`SAVE_CONFIG` block at the bottom of `printer.cfg`), so the pasted values
+replace them. Nothing else needs to change. Save the file and run
+`RESTART`, and FOCI runs the axis on the pasted gains from then on.
+Running `FOCI_SETUP` again replaces them with its own values. See
 [Config Reference](/config-reference/) for every field.
 
 Set each option in one place only. If Klipper reports that a

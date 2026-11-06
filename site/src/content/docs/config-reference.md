@@ -57,20 +57,21 @@ encoder_ppr:
 #pid_velocity_i:
 #pid_velocity_limit:
 #   Outer position/velocity loop gains, 0 to 32767 each
-#   (pid_velocity_limit up to 2147483647). The foci-tune result block
-#   holds the four gains but not pid_velocity_limit. Set all four PID
-#   fields together if overriding manually. FOCI uses them only when
-#   autotune_status is `tuned`.
-#autotune_status:
-#   Written by FOCI_SETUP as `commissioned`. With `commissioned`, FOCI
-#   ignores the pid_position_*, pid_velocity_* and pid_velocity_limit
-#   fields and runs on the commissioned_* values instead. To run on
-#   gains from foci-tune or set by hand, set this to `tuned` and provide
-#   pid_velocity_p, pid_velocity_i, pid_velocity_limit, pid_position_p
-#   and pid_position_i. FOCI_SETUP must have run first, because `tuned`
-#   also needs the inner-loop gains and the identified_* values it
-#   writes. If any field is missing, FOCI logs a warning and the motor
-#   cannot be enabled until FOCI_SETUP runs.
+#   (pid_velocity_limit up to 2147483647). Written by FOCI_SETUP, and
+#   a commissioned axis runs on these values. The foci-tune result
+#   block holds the four gains (not pid_velocity_limit); pasting it over
+#   them takes effect after a restart. Re-running
+#   FOCI_SETUP replaces them with its own. Set all four gains together
+#   if overriding manually.
+#commissioning_status:
+#   Written by FOCI_SETUP as `commissioned`. FOCI runs the axis on its
+#   pid_* values only when this is `commissioned` and every pid_* and
+#   identified_* value FOCI_SETUP writes is present. If the status is
+#   missing, unknown, or a field is missing, FOCI logs a warning and
+#   the motor cannot be enabled until FOCI_SETUP runs.
+#commissioning_profile:
+#   The FOCI_SETUP profile that produced the stored values
+#   (`conservative`, `balanced` or `stiff`). Written by FOCI_SETUP.
 #torque_filter_hz:
 #flux_filter_hz:
 #velocity_filter_hz:

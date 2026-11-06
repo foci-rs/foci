@@ -21,7 +21,8 @@ coils, phase wiring, encoder, and encoder direction. See
 `FOCI_SETUP STEPPER=<name> [PROFILE=<conservative|balanced|stiff>]`
 
 Identifies motor resistance and inductance and applies current gains.
-`PROFILE` defaults to `balanced`. See
+Stages its gains and identified values and marks the stepper commissioned
+once you run `SAVE_CONFIG`. `PROFILE` defaults to `balanced`. See
 [Bring-up](/getting-started/bring-up/).
 
 #### DUMP_FOCI
@@ -29,7 +30,7 @@ Identifies motor resistance and inductance and applies current gains.
 `DUMP_FOCI STEPPER=<name> [TUNING=<0|1>]`
 
 Dumps TMC4671 register state and homing/stall status for this
-stepper. `TUNING=1` appends the stored tuning status, readiness and gain
+stepper. `TUNING=1` appends the stored commissioning status, readiness and gain
 tables. Read-only.
 
 #### FOCI_SET_GAINS

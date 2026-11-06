@@ -10,9 +10,9 @@ so it needs one `[mcu]` section and one `[stepper_x]`/`[foci stepper_x]`
 pair per channel, not two separate MCUs.
 
 Encoder alignment and everything else that `FOCI_SETUP` persists come
-from `SAVE_CONFIG` afterward. The tuned gains come from
-[Tuning](/getting-started/tuning/). None of that belongs in this initial
-config.
+from `SAVE_CONFIG` afterward, including the starting gains. Better gains
+come from [Tuning](/getting-started/tuning/). None of that belongs in
+this initial config.
 
 ## MCU
 

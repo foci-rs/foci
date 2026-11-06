@@ -234,3 +234,37 @@ sudo systemctl restart klipper
 
 Continue with [Configuration](/getting-started/configuration/) to add the
 board to `printer.cfg`.
+
+## Upgrading from FOCI_AUTOTUNE
+
+The `FOCI_AUTOTUNE` command and its `autotune_*` options are removed.
+foci-tune is the only tuning path. `FOCI_SETUP` now stores its gains
+straight into `pid_velocity_p`, `pid_velocity_i`, `pid_position_p`,
+`pid_position_i` and `pid_velocity_limit` (plus the inner `pid_flux_*` and
+`pid_torque_*` gains and the `identified_*` values) and writes
+`commissioning_status: commissioned` and `commissioning_profile`. There
+are no `commissioned_*` options and no `tuned` status any more. A
+commissioned stepper runs on its `pid_*` values, so a foci-tune result
+pasted over the four gain keys takes effect after a restart with nothing
+else to set.
+
+After upgrading, re-run `FOCI_SETUP` and `SAVE_CONFIG` on every FOCI
+stepper. Until you do, a printer that still carries the old options
+starts that stepper uncommissioned, and its motor cannot be enabled.
+
+The old options are still accepted so Klipper starts. FOCI ignores them
+and logs one warning that names them. Delete them from `printer.cfg` and
+from the `SAVE_CONFIG` block:
+
+- `autotune_status`, `autotune_profile`, `autotune_mode`
+- `autotune_probed_velocity_mrev_s`, `autotune_d_eq_q`,
+  `autotune_confidence_q`
+- `autotune_band_lower_percent`, `autotune_band_upper_percent`,
+  `autotune_band_position_q`
+- `autotune_position_bound_units`, `autotune_position_homing_peak_units`,
+  `autotune_position_motion_cruise_units`,
+  `autotune_position_velocity_ceiling_reached`,
+  `autotune_position_peak_velocity_mrev_s`
+- `commissioned_velocity_p`, `commissioned_velocity_i`,
+  `commissioned_position_p`, `commissioned_position_i`,
+  `commissioned_velocity_limit`
