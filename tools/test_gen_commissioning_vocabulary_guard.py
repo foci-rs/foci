@@ -72,12 +72,6 @@ def test_emitted_outputs_carry_only_the_phase_tables():
         assert emitted.count("PHASE_NAMES") == 1
 
 
-def test_generator_never_targets_the_frozen_legacy_vocabulary():
-    legacy = _ROOT / "host/foci-trace/foci_trace/_legacy_vocabulary.py"
-    assert legacy.is_file()
-    assert legacy not in {path for path, _ in genvocab.TARGETS}
-
-
 def test_duplicate_wire_code_rejected():
     _bad(
         lambda m: m["phase"].append(

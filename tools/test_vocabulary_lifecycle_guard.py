@@ -67,19 +67,6 @@ SUBSTRING_TOKENS = (
     "COMPLETE_CANDIDATE",
 )
 
-# Files that intentionally retain a retired token, keyed by path relative to
-# this file's parent directory (the `foci` aggregate root):
-#
-# - The two foci-trace tests translate a handful of fields read out of an
-#   archived pre-rename capture (`docs/artifacts/trace-captures/...`) to
-#   the current names before validating it; per the epic's hard-break
-#   decode policy no back-compat is owed to that capture, so the old key is
-#   read once, by name, and immediately renamed.
-ALLOWLIST: dict[str, set[str]] = {
-    "host/foci-trace/tests/test_velocity_integral.py": {"stage_b", "final_p"},
-    "host/foci-trace/tests/test_velocity_measurement.py": {"stage_b"},
-}
-
 ALL_PATTERNS = {**STEM_PATTERNS, **WHOLE_TOKEN_PATTERNS}
 
 
@@ -103,15 +90,14 @@ def _line_hits(line: str) -> set[str]:
 
 
 def find_violations() -> list[str]:
-    """Return one message per retired-token occurrence not on the allowlist."""
+    """Return one message per retired-token occurrence."""
 
     violations = []
     for path in _iter_scan_files():
         rel = path.relative_to(ROOT).as_posix()
-        allowed = ALLOWLIST.get(rel, set())
         text = path.read_text(encoding="utf-8", errors="replace")
         for lineno, line in enumerate(text.splitlines(), start=1):
-            for token in sorted(_line_hits(line) - allowed):
+            for token in sorted(_line_hits(line)):
                 violations.append(f"{rel}:{lineno}: retired token {token!r}: {line.strip()}")
     return violations
 
