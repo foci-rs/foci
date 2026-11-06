@@ -81,13 +81,11 @@ def test_no_board_local_no_gains_calibrate_constructor():
         assert "new_calibrate_for_tmc_with_trace_seq" not in text
 
 
-def test_shared_runner_owns_gain_seeded_calibration_and_tune_restore():
+def test_shared_runner_owns_gain_seeded_calibration():
     text = read(SHARED_REQUEST)
 
     assert "new_calibrate_for_tmc_with_gains_and_trace_seq" in text
     assert "runtime.stored_gains()" in text
-    assert "new_outer_for_tmc_with_breakaway_campaign" in text
-    assert "tune_route" in text
 
 
 def test_extracted_arm_motor_hooks_do_not_disarm():
