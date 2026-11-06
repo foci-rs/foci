@@ -83,11 +83,18 @@ REQUIRED = {
     "workflow_shape": {"ident", "wire_code", "const_stem", "doc"},
     "action": {"ident", "wire_code", "label", "doc"},
 }
-EXPECTED_RESERVED = {
+# Groups a manifest may omit (or leave empty); phase is always required.
+OPTIONAL_GROUPS = ("breakaway", "workflow_shape", "action")
+# The two accepted [reserved] shapes: the vocabulary with the retired outer
+# groups and phases, and the renumbered vocabulary where only the host's
+# miss/sentinel phase code 0 remains reserved.
+RESERVED_WITH_RETIRED_GROUPS = {
     "phase": [0, 9, 10, 11, 12, 13, 14, 15, 20, 22, 23, 24, 25],
     "action": [0, 1, 2, 3, 4, 5, 6],
     "workflow_shape": [1, 2],
 }
+RESERVED_SENTINEL_ONLY = {"phase": [0]}
+ACCEPTED_RESERVED = (RESERVED_WITH_RETIRED_GROUPS, RESERVED_SENTINEL_ONLY)
 
 # Enum-level docs (fixed generator text, verbatim from the current source).
 COMMISSION_ENUM_DOC = [
@@ -96,13 +103,18 @@ COMMISSION_ENUM_DOC = [
     "Sent in the `foci_commission_phase` message on each phase transition.",
     "The Python module translates the `u8` code to a human-readable label.",
 ]
-TO_U8_DOC = [
+TO_U8_DOC_WITH_RETIRED_CODES = [
     "Encode to the wire representation used in the Klipper protocol message.",
     "",
     "Values are stable; new variants must use new codes. Code 9, formerly",
     "the retired mechanical-identification phase, and codes 10-15, formerly",
     "the two-variant velocity-tune block and the pre-renumber outer block,",
     "are never reused.",
+]
+TO_U8_DOC = [
+    "Encode to the wire representation used in the Klipper protocol message.",
+    "",
+    "Values are stable; new variants must use new codes.",
 ]
 REPR_ENUM = {
     "breakaway": (
@@ -129,10 +141,12 @@ def load(path: Path = MANIFEST) -> dict:
 
 def validate(m: dict) -> None:
     reserved = m.get("reserved")
-    if reserved != EXPECTED_RESERVED:
-        raise ManifestError(f"[reserved] must be exactly {EXPECTED_RESERVED}")
+    if reserved not in ACCEPTED_RESERVED:
+        raise ManifestError(f"[reserved] must be exactly one of {list(ACCEPTED_RESERVED)}")
     for group, required in REQUIRED.items():
         entries = m.get(group)
+        if group in OPTIONAL_GROUPS and entries in (None, []):
+            continue
         if not isinstance(entries, list) or not entries:
             raise ManifestError(f"group '{group}' must be a non-empty array of tables")
         blocked = set(reserved.get(group, []))
@@ -192,57 +206,78 @@ def _decl_order(entries):
 
 
 def emit_rust(m: dict) -> str:
-    o = [RUST_HEADER, _doc(COMMISSION_ENUM_DOC, ""), f"{DERIVE}\npub enum CommissionPhase {{\n"]
+    to_u8_doc = (
+        TO_U8_DOC_WITH_RETIRED_CODES if m["reserved"] != RESERVED_SENTINEL_ONLY else TO_U8_DOC
+    )
+    phase = [_doc(COMMISSION_ENUM_DOC, ""), f"{DERIVE}\npub enum CommissionPhase {{\n"]
     for e in m["phase"]:
-        o += [_vdoc(e["doc"], "    "), f"    {e['ident']},\n"]
-    o += [
+        phase += [_vdoc(e["doc"], "    "), f"    {e['ident']},\n"]
+    phase += [
         "}\n\nimpl CommissionPhase {\n",
-        _doc(TO_U8_DOC, "    "),
+        _doc(to_u8_doc, "    "),
         "    pub fn to_u8(self) -> u8 {\n        match self {\n",
     ]
     for e in m["phase"]:
-        o.append(f"            Self::{e['ident']} => {e['wire_code']},\n")
-    o += ["        }\n    }\n\n"]
-    o += _decl_order(m["phase"])
-    o += ["}\n\n"]
+        phase.append(f"            Self::{e['ident']} => {e['wire_code']},\n")
+    phase += ["        }\n    }\n\n"]
+    phase += _decl_order(m["phase"])
+    phase += ["}\n"]
+    blocks = ["".join(phase)]
     for group in ("breakaway", "workflow_shape", "action"):
+        if not m.get(group):
+            continue
         name, vis, edoc = REPR_ENUM[group]
-        o += [_doc(edoc, ""), f"{DERIVE}\n#[repr(u8)]\n{vis}enum {name} {{\n"]
+        enum = [_doc(edoc, ""), f"{DERIVE}\n#[repr(u8)]\n{vis}enum {name} {{\n"]
         for e in m[group]:
-            o += [_vdoc(e["doc"], "    "), f"    {e['ident']} = {e['wire_code']},\n"]
-        o += ["}\n\n", f"impl {name} {{\n"]
-        o += _decl_order(m[group])
-        o += ["}\n\n"]
-    o += [
-        "impl AutotuneAction {\n",
-        "    /// Decode one wire action without assigning behavior to unknown values.\n",
-        "    pub const fn from_u8(value: u8) -> Option<Self> {\n        match value {\n",
-    ]
-    for e in m["action"]:
-        o.append(f"            {e['wire_code']} => Some(Self::{e['ident']}),\n")
-    o += ["            _ => None,\n        }\n    }\n}\n"]
-    return "".join(o)
+            enum += [_vdoc(e["doc"], "    "), f"    {e['ident']} = {e['wire_code']},\n"]
+        enum += ["}\n"]
+        blocks.append("".join(enum))
+        blocks.append("".join([f"impl {name} {{\n", *_decl_order(m[group]), "}\n"]))
+    if m.get("action"):
+        decode = [
+            "impl AutotuneAction {\n",
+            "    /// Decode one wire action without assigning behavior to unknown values.\n",
+            "    pub const fn from_u8(value: u8) -> Option<Self> {\n        match value {\n",
+        ]
+        for e in m["action"]:
+            decode.append(f"            {e['wire_code']} => Some(Self::{e['ident']}),\n")
+        decode += ["            _ => None,\n        }\n    }\n}\n"]
+        blocks.append("".join(decode))
+    return RUST_HEADER + "\n".join(blocks)
+
+
+def _phase_table(m: dict, field: str) -> str:
+    o = ["PHASE_NAMES: dict[int, str] = {\n"]
+    o += [f"    {e['wire_code']}: {json.dumps(e[field])},\n" for e in m["phase"]]
+    return "".join(o) + "}\n"
+
+
+def _breakaway_table(m: dict) -> str:
+    o = ["BREAKAWAY_PHASE_NAMES: dict[int, str] = {\n"]
+    o += [f"    {e['wire_code']}: {json.dumps(e['label'])},\n" for e in m["breakaway"]]
+    return "".join(o) + "}\n"
 
 
 def emit_klipper(m: dict) -> str:
-    o = [PY_HEADER, "PHASE_NAMES: dict[int, str] = {\n"]
-    o += [f"    {e['wire_code']}: {json.dumps(e['label'])},\n" for e in m["phase"]]
-    o += ["}\n\nBREAKAWAY_PHASE_NAMES: dict[int, str] = {\n"]
-    o += [f"    {e['wire_code']}: {json.dumps(e['label'])},\n" for e in m["breakaway"]]
-    o += ["}\n\nACTION_CODES: dict[str, int] = {\n"]
-    o += [f"    {json.dumps(e['label'])}: {e['wire_code']},\n" for e in m["action"]]
-    o += ["}\n\n"]
-    o += [f"{e['const_stem']} = {e['wire_code']}\n" for e in m["workflow_shape"]]
-    return "".join(o)
+    blocks = [_phase_table(m, "label")]
+    if m.get("breakaway"):
+        blocks.append(_breakaway_table(m))
+    if m.get("action"):
+        o = ["ACTION_CODES: dict[str, int] = {\n"]
+        o += [f"    {json.dumps(e['label'])}: {e['wire_code']},\n" for e in m["action"]]
+        blocks.append("".join(o) + "}\n")
+    if m.get("workflow_shape"):
+        blocks.append(
+            "".join(f"{e['const_stem']} = {e['wire_code']}\n" for e in m["workflow_shape"])
+        )
+    return PY_HEADER + "\n".join(blocks)
 
 
 def emit_trace(m: dict) -> str:
-    o = [PY_HEADER, "PHASE_NAMES: dict[int, str] = {\n"]
-    o += [f"    {e['wire_code']}: {json.dumps(e['trace_ident'])},\n" for e in m["phase"]]
-    o += ["}\n\nBREAKAWAY_PHASE_NAMES: dict[int, str] = {\n"]
-    o += [f"    {e['wire_code']}: {json.dumps(e['label'])},\n" for e in m["breakaway"]]
-    o += ["}\n"]
-    return "".join(o)
+    blocks = [_phase_table(m, "trace_ident")]
+    if m.get("breakaway"):
+        blocks.append(_breakaway_table(m))
+    return PY_HEADER + "\n".join(blocks)
 
 
 TARGETS = [(RUST_OUT, emit_rust), (KLIPPER_OUT, emit_klipper), (TRACE_OUT, emit_trace)]
