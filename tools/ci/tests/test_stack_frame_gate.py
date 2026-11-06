@@ -45,7 +45,7 @@ def test_rejects_an_elf_without_the_stack_marker_symbol():
 def test_accepts_an_elf_with_the_stack_marker_symbol():
     marker_label = (
         "080268d4 <foci_firmware::commissioning::CommissioningEngine::"
-        "emit_integral_terminal_trace::{{closure}}>:\n"
+        "emit_trace_terminal::{{closure}}>:\n"
     )
     marker_disassembly = DISASSEMBLY + marker_label + (" 80268d4: b081          sub sp, #0x4\n")
 
@@ -55,7 +55,7 @@ def test_accepts_an_elf_with_the_stack_marker_symbol():
 def test_accepts_the_stack_marker_in_the_bracketed_demangling():
     marker_label = (
         "0809ab36 <<foci_firmware::commissioning::CommissioningEngine>::"
-        "emit_integral_terminal_trace::<foci_firmware::commissioning::backend::"
+        "emit_trace_terminal::<foci_firmware::commissioning::backend::"
         "SharedCommissioningBackend<embedded_hal_bus::spi::exclusive::ExclusiveDevice>>::"
         "{{closure}}>:\n"
     )
