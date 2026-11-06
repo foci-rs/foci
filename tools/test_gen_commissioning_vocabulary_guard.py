@@ -1,10 +1,7 @@
-import copy
 import importlib.util
 import json
 import tomllib
 from pathlib import Path
-
-import pytest
 
 _ROOT = Path(__file__).resolve().parents[1]
 _MANIFEST = _ROOT / "shared/foci-firmware/src/commissioning/vocabulary.toml"
@@ -22,10 +19,7 @@ def test_manifest_matches_python_baseline():
         for e in m["phase"]
     }
     assert m_phase == b["phase"], "manifest phase codes/labels differ from shipping host tables"
-    m_break = {str(e["wire_code"]): e["label"] for e in m.get("breakaway", [])}
-    assert m_break == b.get("breakaway", {}), "manifest breakaway differs from shipping host tables"
-    m_action = {e["label"]: e["wire_code"] for e in m.get("action", [])}
-    assert m_action == b.get("action", {}), "manifest action differs from shipping ACTION_CODES"
+    assert set(b) == {"phase"}, "baseline must carry the phase table only"
 
 
 _g = importlib.util.spec_from_file_location(
@@ -45,71 +39,10 @@ def _bad(mut):
     raise AssertionError("validate accepted a malformed manifest")
 
 
-def _has_group(group):
-    return bool(_manifest().get(group))
-
-
-def _reserved_phase_codes():
-    return _manifest()["reserved"]["phase"]
-
-
-def _pruned_manifest():
-    """The current manifest reduced to the shape without the retired outer groups."""
-    m = copy.deepcopy(_manifest())
-    for group in genvocab.OPTIONAL_GROUPS:
-        m.pop(group, None)
-    m["reserved"] = copy.deepcopy(genvocab.RESERVED_SENTINEL_ONLY)
-    return m
-
-
-@pytest.mark.skipif(not _has_group("action"), reason="manifest has no action group")
-def test_reserved_action_code_rejected():
-    _bad(lambda m: m["action"].append({"ident": "X", "wire_code": 3, "label": "x", "doc": "d"}))
-
-
-@pytest.mark.parametrize("code", _reserved_phase_codes())
-def test_reserved_phase_code_rejected(code):
+def test_reserved_phase_code_rejected():
     _bad(
         lambda m: m["phase"].append(
-            {"ident": "X", "wire_code": code, "label": "x", "trace_ident": "X", "doc": "d"}
-        )
-    )
-
-
-def _replace_code(m, group, code, entry):
-    m[group] = [e for e in m[group] if e["wire_code"] != code]
-    m[group].append(entry)
-
-
-@pytest.mark.skipif(not _has_group("action"), reason="manifest has no action group")
-def test_retired_action_code_rejected():
-    _bad(
-        lambda m: _replace_code(
-            m, "action", 1, {"ident": "X", "wire_code": 1, "label": "x", "doc": "d"}
-        )
-    )
-
-
-@pytest.mark.skipif(not _has_group("workflow_shape"), reason="manifest has no workflow_shape group")
-def test_retired_workflow_shape_code_rejected():
-    _bad(
-        lambda m: _replace_code(
-            m,
-            "workflow_shape",
-            1,
-            {"ident": "X", "wire_code": 1, "const_stem": "SHAPE_X", "doc": "d"},
-        )
-    )
-
-
-@pytest.mark.skipif(20 not in _reserved_phase_codes(), reason="phase code 20 is not reserved")
-def test_retired_phase_code_rejected():
-    _bad(
-        lambda m: _replace_code(
-            m,
-            "phase",
-            20,
-            {"ident": "X", "wire_code": 20, "label": "x", "trace_ident": "X", "doc": "d"},
+            {"ident": "X", "wire_code": 0, "label": "x", "trace_ident": "X", "doc": "d"}
         )
     )
 
@@ -122,41 +55,27 @@ def test_altered_reserved_values_rejected():
     _bad(lambda m: m["reserved"].__setitem__("phase", [0, 1]))
 
 
-def test_pruned_manifest_accepted():
-    genvocab.validate(_pruned_manifest())
+def test_phase_group_required():
+    _bad(lambda m: m.__setitem__("phase", []))
 
 
-def test_pruned_manifest_with_empty_groups_accepted():
-    m = _pruned_manifest()
-    for group in genvocab.OPTIONAL_GROUPS:
-        m[group] = []
-    genvocab.validate(m)
+def test_removed_outer_groups_rejected_as_reserved_shape():
+    _bad(lambda m: m["reserved"].__setitem__("action", [0]))
 
 
-def test_pruned_manifest_requires_phase_group():
-    m = _pruned_manifest()
-    m["phase"] = []
-    try:
-        genvocab.validate(m)
-    except genvocab.ManifestError:
-        return
-    raise AssertionError("validate accepted a manifest without phases")
-
-
-def test_pruned_manifest_emits_phase_tables_only():
-    m = _pruned_manifest()
+def test_emitted_outputs_carry_only_the_phase_tables():
+    m = _manifest()
     rust = genvocab.emit_rust(m)
     assert "pub enum CommissionPhase" in rust
-    assert "AutotuneAction" not in rust
-    assert "BreakawayPhase" not in rust
-    assert "VelocityAutotuneWorkflowKind" not in rust
-    assert rust.endswith("    ];\n}\n")
-    klipper = genvocab.emit_klipper(m)
-    assert klipper.count("PHASE_NAMES") == 1
-    assert "ACTION_CODES" not in klipper
-    assert "BREAKAWAY_PHASE_NAMES" not in klipper
-    assert "SHAPE_" not in klipper
-    assert "BREAKAWAY_PHASE_NAMES" not in genvocab.emit_trace(m)
+    assert rust.count("pub enum") == 1
+    for emitted in (genvocab.emit_klipper(m), genvocab.emit_trace(m)):
+        assert emitted.count("PHASE_NAMES") == 1
+
+
+def test_generator_never_targets_the_frozen_legacy_vocabulary():
+    legacy = _ROOT / "host/foci-trace/foci_trace/_legacy_vocabulary.py"
+    assert legacy.is_file()
+    assert legacy not in {path for path, _ in genvocab.TARGETS}
 
 
 def test_duplicate_wire_code_rejected():

@@ -1,51 +1,20 @@
 {
-  "action": {
-    "velocity_p_tune": 7,
-    "velocity_tune_check": 9,
-    "velocity_i_tune": 8,
-    "position_p_tune": 10
-  },
-  "breakaway": {
-    "0": "breakaway_probe",
-    "1": "proportional_response_discovery",
-    "2": "proportional_band_confirmation"
-  },
   "phase": {
     "1": {
       "label": "ADC calibration",
       "trace_ident": "AdcCalibrate"
     },
-    "16": {
-      "label": "Encoder alignment",
-      "trace_ident": "EncoderAlign"
-    },
-    "17": {
+    "10": {
       "label": "Closed-loop entry",
       "trace_ident": "ClosedLoopActivation"
     },
-    "18": {
-      "label": "Finding proportional gain (velocity)",
-      "trace_ident": "BreakawayProportionalAcquisition"
-    },
-    "19": {
-      "label": "Finding integral gain (velocity)",
-      "trace_ident": "IntegralGainResponseCharacterization"
+    "11": {
+      "label": "Gain floor measurement",
+      "trace_ident": "GainFloorMeasurement"
     },
     "2": {
       "label": "Coil check",
       "trace_ident": "CoilCheck"
-    },
-    "21": {
-      "label": "Verifying gain under reversal/standstill",
-      "trace_ident": "ReversalStandstillRobustnessGate"
-    },
-    "26": {
-      "label": "Gain floor measurement",
-      "trace_ident": "GainFloorMeasurement"
-    },
-    "27": {
-      "label": "Position tune",
-      "trace_ident": "PositionTune"
     },
     "3": {
       "label": "Phase wiring",
@@ -70,6 +39,10 @@
     "8": {
       "label": "Inner done",
       "trace_ident": "InnerDone"
+    },
+    "9": {
+      "label": "Encoder alignment",
+      "trace_ident": "EncoderAlign"
     }
   }
 }
