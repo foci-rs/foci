@@ -39,7 +39,7 @@ FRAME_BUDGETS = (
     ),
     FrameBudget(
         "request handler",
-        "foci_firmware::tmc_control::request::handle_tmc_control_request_with_stages::",
+        "foci_firmware::tmc_control::request::handle_tmc_control_request_without_retention::",
         19_000,
         optional=True,
     ),

@@ -58,11 +58,11 @@ def test_board_request_handlers_delegate_to_shared_runner():
     for rel_path in [OPENFFBOARD_REQUEST, OUROBOROS_REQUEST]:
         text = read(rel_path)
 
-        assert "handle_tmc_control_request_with_stages(" in text
+        assert "handle_tmc_control_request_without_retention(" in text
         assert "TmcRequestBoard" in text
         assert (
             "use foci_firmware::tmc_control::request::"
-            "handle_tmc_control_request_with_stages;" in text
+            "handle_tmc_control_request_without_retention;" in text
         )
 
 
