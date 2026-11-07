@@ -1,4 +1,990 @@
 {
+  "error": {
+    "1": {
+      "hard_fault": false,
+      "ident": "MotorEnabled",
+      "phrase": null,
+      "reason": "motor already enabled",
+      "retired": false,
+      "trace_name": "motor_enabled"
+    },
+    "10": {
+      "hard_fault": false,
+      "ident": "MechanicalIdFailed",
+      "phrase": null,
+      "reason": "mechanical identification failed",
+      "retired": true,
+      "trace_name": "mechanical_id_failed"
+    },
+    "100": {
+      "hard_fault": false,
+      "ident": "VelocityConversionInvalid",
+      "phrase": null,
+      "reason": "velocity conversion invalid",
+      "retired": true,
+      "trace_name": "velocity_conversion_invalid"
+    },
+    "101": {
+      "hard_fault": false,
+      "ident": "VelocityDisturbanceCalculationFailed",
+      "phrase": null,
+      "reason": "velocity disturbance calculation failed",
+      "retired": true,
+      "trace_name": "velocity_disturbance_calculation_failed"
+    },
+    "102": {
+      "hard_fault": false,
+      "ident": "VelocityBlockGeometryInvalid",
+      "phrase": null,
+      "reason": "velocity block geometry invalid",
+      "retired": true,
+      "trace_name": "velocity_block_geometry_invalid"
+    },
+    "103": {
+      "hard_fault": false,
+      "ident": "VelocityIntervalInvalid",
+      "phrase": null,
+      "reason": "velocity interval invalid",
+      "retired": true,
+      "trace_name": "velocity_interval_invalid"
+    },
+    "104": {
+      "hard_fault": false,
+      "ident": "VelocityLagOneEvaluationFailed",
+      "phrase": null,
+      "reason": "velocity lag-one evaluation failed",
+      "retired": true,
+      "trace_name": "velocity_lag_one_evaluation_failed"
+    },
+    "105": {
+      "hard_fault": false,
+      "ident": "VelocityAnalysisPollFailed",
+      "phrase": null,
+      "reason": "velocity analysis poll failed",
+      "retired": true,
+      "trace_name": "velocity_analysis_poll_failed"
+    },
+    "106": {
+      "hard_fault": false,
+      "ident": "VelocityUnexpectedPollVariant",
+      "phrase": null,
+      "reason": "velocity unexpected poll variant",
+      "retired": true,
+      "trace_name": "velocity_unexpected_poll_variant"
+    },
+    "107": {
+      "hard_fault": false,
+      "ident": "VelocityWrongDirection",
+      "phrase": null,
+      "reason": "velocity wrong direction",
+      "retired": true,
+      "trace_name": "velocity_wrong_direction"
+    },
+    "108": {
+      "hard_fault": false,
+      "ident": "VelocityInvalidEvidence",
+      "phrase": null,
+      "reason": "velocity invalid evidence",
+      "retired": true,
+      "trace_name": "velocity_invalid_evidence"
+    },
+    "109": {
+      "hard_fault": false,
+      "ident": "VelocityIntegralPlanInvalid",
+      "phrase": null,
+      "reason": "velocity integral plan invalid",
+      "retired": true,
+      "trace_name": "velocity_integral_plan_invalid"
+    },
+    "11": {
+      "hard_fault": false,
+      "ident": "VelocityValidationFailed",
+      "phrase": null,
+      "reason": "velocity validation failed",
+      "retired": true,
+      "trace_name": "velocity_validation_failed"
+    },
+    "110": {
+      "hard_fault": false,
+      "ident": "GainFloorInsufficientLinearPoints",
+      "phrase": "not enough clean position samples during the gain-floor measurement to fit a response",
+      "reason": "gain floor insufficient linear points",
+      "retired": false,
+      "trace_name": "gain_floor_insufficient_linear_points"
+    },
+    "111": {
+      "hard_fault": false,
+      "ident": "GainFloorNonPositiveSlope",
+      "phrase": "the gain-floor measurement showed zero, negative, or wrong-direction acceleration",
+      "reason": "gain floor non-positive slope",
+      "retired": false,
+      "trace_name": "gain_floor_non_positive_slope"
+    },
+    "112": {
+      "hard_fault": false,
+      "ident": "GainFloorCurrentFitRejected",
+      "phrase": "legacy code from older firmware: the gain floor had no usable current-loop bandwidth",
+      "reason": "gain floor current fit rejected (legacy, not produced by current firmware)",
+      "retired": true,
+      "trace_name": "gain_floor_current_fit_rejected"
+    },
+    "113": {
+      "hard_fault": false,
+      "ident": "GainFloorInsufficientCoverage",
+      "phrase": "the gain-floor measurement missed a sample deadline before it could finish",
+      "reason": "gain floor insufficient coverage",
+      "retired": false,
+      "trace_name": "gain_floor_insufficient_coverage"
+    },
+    "114": {
+      "hard_fault": false,
+      "ident": "GainFloorPeakCurrentExceeded",
+      "phrase": "motor current exceeded its safety limit during the gain-floor measurement",
+      "reason": "gain floor peak current exceeded",
+      "retired": false,
+      "trace_name": "gain_floor_peak_current_exceeded"
+    },
+    "115": {
+      "hard_fault": false,
+      "ident": "GainFloorMotionEnvelopeExceeded",
+      "phrase": "the motor moved further than allowed during the gain-floor measurement",
+      "reason": "gain floor motion envelope exceeded",
+      "retired": false,
+      "trace_name": "gain_floor_motion_envelope_exceeded"
+    },
+    "116": {
+      "hard_fault": false,
+      "ident": "GainFloorVelocityGainUnrepresentable",
+      "phrase": "the computed gain-floor velocity gain is outside the range the firmware can represent",
+      "reason": "gain floor velocity gain unrepresentable",
+      "retired": false,
+      "trace_name": "gain_floor_velocity_gain_unrepresentable"
+    },
+    "117": {
+      "hard_fault": false,
+      "ident": "GainFloorPositionGainUnrepresentable",
+      "phrase": "the computed gain-floor position gain is outside the range the firmware can represent",
+      "reason": "gain floor position gain unrepresentable",
+      "retired": false,
+      "trace_name": "gain_floor_position_gain_unrepresentable"
+    },
+    "118": {
+      "hard_fault": false,
+      "ident": "GainFloorStepOvershoot",
+      "phrase": "the current loop overshot the gain-floor torque step; the selected profile's current-loop bandwidth is too high for this motor",
+      "reason": "gain floor step overshoot",
+      "retired": false,
+      "trace_name": "gain_floor_step_overshoot"
+    },
+    "119": {
+      "hard_fault": false,
+      "ident": "CoilCurrentEnvelope",
+      "phrase": null,
+      "reason": "coil check current envelope exceeded",
+      "retired": false,
+      "trace_name": "coil_current_envelope"
+    },
+    "12": {
+      "hard_fault": false,
+      "ident": "PositionTuneFailed",
+      "phrase": null,
+      "reason": "position tune failed",
+      "retired": true,
+      "trace_name": "position_tune_failed"
+    },
+    "120": {
+      "hard_fault": false,
+      "ident": "CurrentValidationEnvelopeUnreachable",
+      "phrase": "the selected profile's current-loop bandwidth needs more run current than this motor is configured for; raise the run current or choose a less stiff profile",
+      "reason": "current validation envelope unreachable",
+      "retired": false,
+      "trace_name": "current_validation_envelope_unreachable"
+    },
+    "121": {
+      "hard_fault": false,
+      "ident": "CurrentGainUnrepresentable",
+      "phrase": "this motor's inductance is too high for the selected profile's current-loop bandwidth on this bus voltage; choose a less stiff profile",
+      "reason": "current gain unrepresentable",
+      "retired": false,
+      "trace_name": "current_gain_unrepresentable"
+    },
+    "122": {
+      "hard_fault": false,
+      "ident": "ResistanceBusVoltageOutOfRange",
+      "phrase": "the measured supply voltage was outside the 18 to 60 volt range the resistance sweep supports; check the supply and the VM divider configuration",
+      "reason": "resistance bus voltage out of range",
+      "retired": false,
+      "trace_name": "resistance_bus_voltage_out_of_range"
+    },
+    "123": {
+      "hard_fault": true,
+      "ident": "DiscoveryHardClip",
+      "phrase": "the velocity loop reached the hard current limit before any rung was in band; raise the run current or lower the tuning velocity",
+      "reason": "discovery velocity output reached the hard current limit",
+      "retired": true,
+      "trace_name": "discovery_hard_clip"
+    },
+    "124": {
+      "hard_fault": true,
+      "ident": "DiscoveryCurrentGuardStatus",
+      "phrase": "the TMC4671 status word reported a PWM rail, circular limit or ADC clip while discovery was running; the motor was disabled and needs re-enabling before a retry",
+      "reason": "discovery current guard saw an actionable TMC status",
+      "retired": true,
+      "trace_name": "discovery_current_guard_status"
+    },
+    "13": {
+      "hard_fault": false,
+      "ident": "EncoderNotAligned",
+      "phrase": null,
+      "reason": "encoder not aligned",
+      "retired": true,
+      "trace_name": "encoder_not_aligned"
+    },
+    "14": {
+      "hard_fault": true,
+      "ident": "Shutdown",
+      "phrase": null,
+      "reason": "shutdown requested",
+      "retired": false,
+      "trace_name": "shutdown"
+    },
+    "15": {
+      "hard_fault": false,
+      "ident": "AlreadyRunning",
+      "phrase": null,
+      "reason": "commissioning already running",
+      "retired": false,
+      "trace_name": "already_running"
+    },
+    "16": {
+      "hard_fault": false,
+      "ident": "QueueFull",
+      "phrase": null,
+      "reason": "command queue full",
+      "retired": false,
+      "trace_name": "queue_full"
+    },
+    "17": {
+      "hard_fault": true,
+      "ident": "SafetyEnvelopeViolation",
+      "phrase": null,
+      "reason": "safety envelope violation",
+      "retired": true,
+      "trace_name": "safety_envelope_violation"
+    },
+    "18": {
+      "hard_fault": false,
+      "ident": "ChipResetDetected",
+      "phrase": "the TMC4671 lost its calibration state and needs to be re-commissioned",
+      "reason": "CHIP_RESET_DETECTED (TMC4671 lost state, re-commission required)",
+      "retired": false,
+      "trace_name": "chip_reset_detected"
+    },
+    "19": {
+      "hard_fault": false,
+      "ident": "ResistanceIdFailed",
+      "phrase": null,
+      "reason": "resistance identification failed",
+      "retired": false,
+      "trace_name": "resistance_id_failed"
+    },
+    "2": {
+      "hard_fault": false,
+      "ident": "NoCurrent",
+      "phrase": null,
+      "reason": "no current detected",
+      "retired": false,
+      "trace_name": "no_current"
+    },
+    "20": {
+      "hard_fault": false,
+      "ident": "ResistanceAdcNotReady",
+      "phrase": null,
+      "reason": "resistance ADC not ready",
+      "retired": false,
+      "trace_name": "resistance_adc_not_ready"
+    },
+    "21": {
+      "hard_fault": false,
+      "ident": "ResistanceNotArmed",
+      "phrase": null,
+      "reason": "resistance diagnostic not armed",
+      "retired": false,
+      "trace_name": "resistance_not_armed"
+    },
+    "22": {
+      "hard_fault": false,
+      "ident": "ResistanceWrongPowerStage",
+      "phrase": null,
+      "reason": "resistance wrong power stage",
+      "retired": false,
+      "trace_name": "resistance_wrong_power_stage"
+    },
+    "23": {
+      "hard_fault": false,
+      "ident": "ResistanceInsufficientLinearPoints",
+      "phrase": null,
+      "reason": "resistance insufficient linear points",
+      "retired": false,
+      "trace_name": "resistance_insufficient_linear_points"
+    },
+    "24": {
+      "hard_fault": false,
+      "ident": "ResistanceThermalDrift",
+      "phrase": null,
+      "reason": "resistance thermal drift",
+      "retired": false,
+      "trace_name": "resistance_thermal_drift"
+    },
+    "25": {
+      "hard_fault": false,
+      "ident": "ResistanceElectricalAxisMismatch",
+      "phrase": null,
+      "reason": "resistance electrical axis mismatch",
+      "retired": false,
+      "trace_name": "resistance_electrical_axis_mismatch"
+    },
+    "26": {
+      "hard_fault": false,
+      "ident": "ResistanceHighResidual",
+      "phrase": null,
+      "reason": "resistance high fit residual",
+      "retired": false,
+      "trace_name": "resistance_high_residual"
+    },
+    "27": {
+      "hard_fault": false,
+      "ident": "ResistanceInvalidMotorType",
+      "phrase": null,
+      "reason": "resistance invalid motor type",
+      "retired": false,
+      "trace_name": "resistance_invalid_motor_type"
+    },
+    "28": {
+      "hard_fault": false,
+      "ident": "ResistancePeakCurrentExceeded",
+      "phrase": null,
+      "reason": "resistance peak current exceeded",
+      "retired": false,
+      "trace_name": "resistance_peak_current_exceeded"
+    },
+    "29": {
+      "hard_fault": false,
+      "ident": "ResistanceUnsupportedProfile",
+      "phrase": null,
+      "reason": "resistance unsupported profile",
+      "retired": false,
+      "trace_name": "resistance_unsupported_profile"
+    },
+    "3": {
+      "hard_fault": true,
+      "ident": "Spi",
+      "phrase": null,
+      "reason": "SPI communication error",
+      "retired": false,
+      "trace_name": "spi"
+    },
+    "30": {
+      "hard_fault": false,
+      "ident": "ResistanceParameterOutOfBounds",
+      "phrase": null,
+      "reason": "resistance parameter out of bounds",
+      "retired": false,
+      "trace_name": "resistance_parameter_out_of_bounds"
+    },
+    "31": {
+      "hard_fault": false,
+      "ident": "ResistanceMeasurementEnvelopeUnsupported",
+      "phrase": null,
+      "reason": "resistance measurement envelope unsupported",
+      "retired": false,
+      "trace_name": "resistance_measurement_envelope_unsupported"
+    },
+    "32": {
+      "hard_fault": false,
+      "ident": "InductanceVelocityTimeout",
+      "phrase": null,
+      "reason": "inductance open-loop velocity timeout",
+      "retired": false,
+      "trace_name": "inductance_velocity_timeout"
+    },
+    "33": {
+      "hard_fault": false,
+      "ident": "InductanceCaptureRejected",
+      "phrase": null,
+      "reason": "inductance AC capture rejected",
+      "retired": false,
+      "trace_name": "inductance_capture_rejected"
+    },
+    "34": {
+      "hard_fault": false,
+      "ident": "InductanceEncoderMotion",
+      "phrase": null,
+      "reason": "inductance encoder motion during AC capture",
+      "retired": false,
+      "trace_name": "inductance_encoder_motion"
+    },
+    "35": {
+      "hard_fault": false,
+      "ident": "InductanceCaptureWindow",
+      "phrase": null,
+      "reason": "inductance capture window incomplete",
+      "retired": false,
+      "trace_name": "inductance_capture_window"
+    },
+    "36": {
+      "hard_fault": false,
+      "ident": "InductanceFrequencyOutOfRange",
+      "phrase": null,
+      "reason": "inductance realized frequency out of range",
+      "retired": false,
+      "trace_name": "inductance_frequency_out_of_range"
+    },
+    "37": {
+      "hard_fault": false,
+      "ident": "InductanceLowQuadratureSignal",
+      "phrase": null,
+      "reason": "inductance quadrature current too low",
+      "retired": false,
+      "trace_name": "inductance_low_quadrature_signal"
+    },
+    "38": {
+      "hard_fault": false,
+      "ident": "InductanceMissingResistanceEvidence",
+      "phrase": null,
+      "reason": "inductance missing resistance evidence",
+      "retired": false,
+      "trace_name": "inductance_missing_resistance_evidence"
+    },
+    "39": {
+      "hard_fault": false,
+      "ident": "InductanceReactanceInvalid",
+      "phrase": null,
+      "reason": "inductance reactance calculation invalid",
+      "retired": false,
+      "trace_name": "inductance_reactance_invalid"
+    },
+    "4": {
+      "hard_fault": false,
+      "ident": "AdcFault",
+      "phrase": null,
+      "reason": "ADC calibration fault",
+      "retired": false,
+      "trace_name": "adc_fault"
+    },
+    "40": {
+      "hard_fault": false,
+      "ident": "InductanceDriftInvalid",
+      "phrase": null,
+      "reason": "inductance drift calculation invalid",
+      "retired": false,
+      "trace_name": "inductance_drift_invalid"
+    },
+    "42": {
+      "hard_fault": true,
+      "ident": "CurrentHoldFailed",
+      "phrase": null,
+      "reason": "sustained hold validation failed",
+      "retired": false,
+      "trace_name": "current_hold_failed"
+    },
+    "43": {
+      "hard_fault": false,
+      "ident": "ClosedLoopActivationUnstable",
+      "phrase": null,
+      "reason": "closed-loop entry stability failed",
+      "retired": false,
+      "trace_name": "closed_loop_activation_unstable"
+    },
+    "44": {
+      "hard_fault": false,
+      "ident": "ElectricalModelNoSamples",
+      "phrase": null,
+      "reason": "electrical model had no usable samples",
+      "retired": false,
+      "trace_name": "electrical_model_no_samples"
+    },
+    "45": {
+      "hard_fault": false,
+      "ident": "ElectricalModelScaleZero",
+      "phrase": null,
+      "reason": "electrical model scale rounded to zero",
+      "retired": false,
+      "trace_name": "electrical_model_scale_zero"
+    },
+    "46": {
+      "hard_fault": false,
+      "ident": "ElectricalThetaTooLarge",
+      "phrase": null,
+      "reason": "electrical theta too large for measured tau",
+      "retired": false,
+      "trace_name": "electrical_theta_too_large"
+    },
+    "47": {
+      "hard_fault": false,
+      "ident": "InvalidSchedule",
+      "phrase": "an invalid measurement schedule",
+      "reason": "invalid_schedule",
+      "retired": false,
+      "trace_name": "invalid_schedule"
+    },
+    "48": {
+      "hard_fault": false,
+      "ident": "ResistanceTimingRejected",
+      "phrase": "a resistance-measurement timing fault",
+      "reason": "resistance_timing",
+      "retired": false,
+      "trace_name": "resistance_timing_rejected"
+    },
+    "49": {
+      "hard_fault": false,
+      "ident": "ResistanceDeadlineExceeded",
+      "phrase": "a resistance-measurement timeout",
+      "reason": "resistance_timeout",
+      "retired": false,
+      "trace_name": "resistance_deadline_exceeded"
+    },
+    "5": {
+      "hard_fault": false,
+      "ident": "CoilFault",
+      "phrase": null,
+      "reason": "coil connectivity fault",
+      "retired": false,
+      "trace_name": "coil_fault"
+    },
+    "50": {
+      "hard_fault": false,
+      "ident": "InductanceTimingRejected",
+      "phrase": "an inductance-measurement timing fault",
+      "reason": "inductance_timing",
+      "retired": true,
+      "trace_name": "inductance_timing_rejected"
+    },
+    "51": {
+      "hard_fault": false,
+      "ident": "DelayTimingRejected",
+      "phrase": "a measurement delay timing fault",
+      "reason": "delay_timing",
+      "retired": true,
+      "trace_name": "delay_timing_rejected"
+    },
+    "52": {
+      "hard_fault": false,
+      "ident": "AnalysisOverrun",
+      "phrase": null,
+      "reason": "velocity sweep analysis overrun",
+      "retired": true,
+      "trace_name": "analysis_overrun"
+    },
+    "53": {
+      "hard_fault": false,
+      "ident": "VelocityRestNotConfirmed",
+      "phrase": null,
+      "reason": "velocity rest not confirmed",
+      "retired": true,
+      "trace_name": "velocity_rest_not_confirmed"
+    },
+    "54": {
+      "hard_fault": false,
+      "ident": "InvalidCurrentLimit",
+      "phrase": null,
+      "reason": "invalid current limit",
+      "retired": false,
+      "trace_name": "invalid_current_limit"
+    },
+    "55": {
+      "hard_fault": false,
+      "ident": "EvidenceBufferFull",
+      "phrase": null,
+      "reason": "evidence buffer full",
+      "retired": true,
+      "trace_name": "evidence_buffer_full"
+    },
+    "56": {
+      "hard_fault": false,
+      "ident": "RungIndexOutOfRange",
+      "phrase": null,
+      "reason": "rung index out of range",
+      "retired": true,
+      "trace_name": "rung_index_out_of_range"
+    },
+    "57": {
+      "hard_fault": false,
+      "ident": "PlanContractChanged",
+      "phrase": null,
+      "reason": "frozen plan input changed mid-campaign",
+      "retired": true,
+      "trace_name": "plan_contract_changed"
+    },
+    "58": {
+      "hard_fault": false,
+      "ident": "RecoveryPlanFailed",
+      "phrase": null,
+      "reason": "rung-origin recovery planning failed",
+      "retired": true,
+      "trace_name": "recovery_plan_failed"
+    },
+    "59": {
+      "hard_fault": false,
+      "ident": "EncoderDomainInvalid",
+      "phrase": null,
+      "reason": "encoder domain invalid",
+      "retired": true,
+      "trace_name": "encoder_domain_invalid"
+    },
+    "6": {
+      "hard_fault": false,
+      "ident": "PhaseFault",
+      "phrase": null,
+      "reason": "phase wiring fault",
+      "retired": false,
+      "trace_name": "phase_fault"
+    },
+    "60": {
+      "hard_fault": false,
+      "ident": "MissingCaptureState",
+      "phrase": null,
+      "reason": "missing capture state",
+      "retired": true,
+      "trace_name": "missing_capture_state"
+    },
+    "61": {
+      "hard_fault": false,
+      "ident": "SearchGridInvalid",
+      "phrase": null,
+      "reason": "search grid invalid",
+      "retired": true,
+      "trace_name": "search_grid_invalid"
+    },
+    "62": {
+      "hard_fault": false,
+      "ident": "TargetRateInvalid",
+      "phrase": null,
+      "reason": "target rate invalid",
+      "retired": true,
+      "trace_name": "target_rate_invalid"
+    },
+    "63": {
+      "hard_fault": false,
+      "ident": "ZeroElapsedSample",
+      "phrase": null,
+      "reason": "zero-elapsed encoder sample",
+      "retired": true,
+      "trace_name": "zero_elapsed_sample"
+    },
+    "64": {
+      "hard_fault": false,
+      "ident": "CampaignPlanInvalid",
+      "phrase": null,
+      "reason": "campaign plan could not be constructed",
+      "retired": true,
+      "trace_name": "campaign_plan_invalid"
+    },
+    "65": {
+      "hard_fault": false,
+      "ident": "IntegralAuthorityDenied",
+      "phrase": null,
+      "reason": "velocity-integral authority denied",
+      "retired": true,
+      "trace_name": "integral_authority_denied"
+    },
+    "66": {
+      "hard_fault": false,
+      "ident": "DiscoveryBandNotSelected",
+      "phrase": null,
+      "reason": "discovery selected no in-band ladder",
+      "retired": true,
+      "trace_name": "discovery_band_not_selected"
+    },
+    "67": {
+      "hard_fault": false,
+      "ident": "SchedulePeriodZero",
+      "phrase": null,
+      "reason": "sampling grid period is zero",
+      "retired": false,
+      "trace_name": "schedule_period_zero"
+    },
+    "68": {
+      "hard_fault": false,
+      "ident": "ScheduleEarlyInvocation",
+      "phrase": null,
+      "reason": "grid deadline advanced before it was due",
+      "retired": false,
+      "trace_name": "schedule_early_invocation"
+    },
+    "69": {
+      "hard_fault": false,
+      "ident": "ScheduleDeadlineOverflow",
+      "phrase": null,
+      "reason": "grid deadline arithmetic overflowed",
+      "retired": false,
+      "trace_name": "schedule_deadline_overflow"
+    },
+    "7": {
+      "hard_fault": false,
+      "ident": "EncoderFault",
+      "phrase": null,
+      "reason": "encoder fault",
+      "retired": false,
+      "trace_name": "encoder_fault"
+    },
+    "70": {
+      "hard_fault": false,
+      "ident": "PrimitiveAlreadyOpen",
+      "phrase": null,
+      "reason": "safety primitive already open",
+      "retired": true,
+      "trace_name": "primitive_already_open"
+    },
+    "71": {
+      "hard_fault": false,
+      "ident": "PrimitiveStartInFuture",
+      "phrase": null,
+      "reason": "primitive start timestamp is in the future",
+      "retired": true,
+      "trace_name": "primitive_start_in_future"
+    },
+    "72": {
+      "hard_fault": false,
+      "ident": "RecoveryOriginMismatch",
+      "phrase": null,
+      "reason": "origin recovery start offset mismatch",
+      "retired": true,
+      "trace_name": "recovery_origin_mismatch"
+    },
+    "73": {
+      "hard_fault": false,
+      "ident": "ResistanceNonPositiveSlope",
+      "phrase": "a resistance measurement with reversed current polarity or a sign error",
+      "reason": "resistance nonpositive slope (reversed current polarity or sign error)",
+      "retired": false,
+      "trace_name": "resistance_non_positive_slope"
+    },
+    "74": {
+      "hard_fault": false,
+      "ident": "Cancelled",
+      "phrase": null,
+      "reason": "cancelled",
+      "retired": false,
+      "trace_name": "cancelled"
+    },
+    "75": {
+      "hard_fault": false,
+      "ident": "SafeStateIncomplete",
+      "phrase": null,
+      "reason": "safe-state cleanup incomplete",
+      "retired": false,
+      "trace_name": "safe_state_incomplete"
+    },
+    "76": {
+      "hard_fault": false,
+      "ident": "InductanceCurrentEnvelope",
+      "phrase": null,
+      "reason": "inductance current envelope exceeded",
+      "retired": false,
+      "trace_name": "inductance_current_envelope"
+    },
+    "77": {
+      "hard_fault": false,
+      "ident": "FaultInterlock",
+      "phrase": null,
+      "reason": "fault interlock refused the request",
+      "retired": false,
+      "trace_name": "fault_interlock"
+    },
+    "78": {
+      "hard_fault": false,
+      "ident": "HostLivenessExpired",
+      "phrase": null,
+      "reason": "host liveness lease expired",
+      "retired": false,
+      "trace_name": "host_liveness_expired"
+    },
+    "79": {
+      "hard_fault": false,
+      "ident": "PidGainInvalid",
+      "phrase": null,
+      "reason": "pid gain invalid",
+      "retired": true,
+      "trace_name": "pid_gain_invalid"
+    },
+    "8": {
+      "hard_fault": false,
+      "ident": "ElectricalIdentificationFailed",
+      "phrase": null,
+      "reason": "electrical identification failed",
+      "retired": true,
+      "trace_name": "electrical_id_failed"
+    },
+    "80": {
+      "hard_fault": false,
+      "ident": "MalformedInterval",
+      "phrase": null,
+      "reason": "malformed interval",
+      "retired": true,
+      "trace_name": "malformed_interval"
+    },
+    "81": {
+      "hard_fault": false,
+      "ident": "MissingRateTableEntry",
+      "phrase": null,
+      "reason": "missing rate table entry",
+      "retired": true,
+      "trace_name": "missing_rate_table_entry"
+    },
+    "82": {
+      "hard_fault": false,
+      "ident": "MismatchedObservation",
+      "phrase": null,
+      "reason": "mismatched observation",
+      "retired": true,
+      "trace_name": "mismatched_observation"
+    },
+    "83": {
+      "hard_fault": false,
+      "ident": "ElapsedTimeConversionInvalid",
+      "phrase": null,
+      "reason": "elapsed time conversion invalid",
+      "retired": false,
+      "trace_name": "elapsed_time_conversion_invalid"
+    },
+    "84": {
+      "hard_fault": false,
+      "ident": "VelocityEnvelopeCeilingZero",
+      "phrase": null,
+      "reason": "velocity envelope ceiling zero",
+      "retired": true,
+      "trace_name": "velocity_envelope_ceiling_zero"
+    },
+    "85": {
+      "hard_fault": false,
+      "ident": "VelocityEnvelopeExceedsCeiling",
+      "phrase": null,
+      "reason": "velocity envelope exceeds ceiling",
+      "retired": true,
+      "trace_name": "velocity_envelope_exceeds_ceiling"
+    },
+    "86": {
+      "hard_fault": false,
+      "ident": "SafetyTimingGapInvalid",
+      "phrase": null,
+      "reason": "safety timing gap invalid",
+      "retired": true,
+      "trace_name": "safety_timing_gap_invalid"
+    },
+    "87": {
+      "hard_fault": false,
+      "ident": "NetDisplacementOverflow",
+      "phrase": null,
+      "reason": "net displacement overflow",
+      "retired": true,
+      "trace_name": "net_displacement_overflow"
+    },
+    "88": {
+      "hard_fault": false,
+      "ident": "TimingNonMonotonic",
+      "phrase": null,
+      "reason": "capture timing: time moved backwards or violated poll ordering",
+      "retired": false,
+      "trace_name": "timing_non_monotonic"
+    },
+    "89": {
+      "hard_fault": false,
+      "ident": "TimingArithmeticOverflow",
+      "phrase": null,
+      "reason": "capture timing: deadline or interval arithmetic overflowed",
+      "retired": false,
+      "trace_name": "timing_arithmetic_overflow"
+    },
+    "9": {
+      "hard_fault": true,
+      "ident": "CurrentValidationFailed",
+      "phrase": null,
+      "reason": "current validation failed",
+      "retired": false,
+      "trace_name": "current_validation_failed"
+    },
+    "90": {
+      "hard_fault": false,
+      "ident": "TimingExcessiveLateness",
+      "phrase": null,
+      "reason": "capture timing: sample-start lateness exceeded one quarter period",
+      "retired": false,
+      "trace_name": "timing_excessive_lateness"
+    },
+    "91": {
+      "hard_fault": false,
+      "ident": "TimingServiceOverrun",
+      "phrase": null,
+      "reason": "capture timing: sample service exceeded one requested period",
+      "retired": false,
+      "trace_name": "timing_service_overrun"
+    },
+    "92": {
+      "hard_fault": false,
+      "ident": "TimingMissedSamples",
+      "phrase": null,
+      "reason": "capture timing: missed more sample slots than permitted",
+      "retired": false,
+      "trace_name": "timing_missed_samples"
+    },
+    "93": {
+      "hard_fault": false,
+      "ident": "TimingConsecutiveMisses",
+      "phrase": null,
+      "reason": "capture timing: too many consecutive missed sample slots",
+      "retired": false,
+      "trace_name": "timing_consecutive_misses"
+    },
+    "94": {
+      "hard_fault": false,
+      "ident": "TimingSpiWallExceedsPoll",
+      "phrase": null,
+      "reason": "capture timing: SPI time exceeded poll wall time",
+      "retired": false,
+      "trace_name": "timing_spi_wall_exceeds_poll"
+    },
+    "95": {
+      "hard_fault": false,
+      "ident": "TimingTelemetryOverflow",
+      "phrase": null,
+      "reason": "capture timing: telemetry counter or duration saturated",
+      "retired": false,
+      "trace_name": "timing_telemetry_overflow"
+    },
+    "96": {
+      "hard_fault": false,
+      "ident": "TimingTimestampRange",
+      "phrase": null,
+      "reason": "capture timing: timestamp offset out of range",
+      "retired": false,
+      "trace_name": "timing_timestamp_range"
+    },
+    "97": {
+      "hard_fault": false,
+      "ident": "CaptureBufferDesync",
+      "phrase": "an internal capture-buffer synchronization fault",
+      "reason": "capture buffer desync (internal invariant violation)",
+      "retired": true,
+      "trace_name": "capture_buffer_desync"
+    },
+    "98": {
+      "hard_fault": false,
+      "ident": "VelocityConfidenceEstimationFailed",
+      "phrase": null,
+      "reason": "velocity confidence estimation failed",
+      "retired": true,
+      "trace_name": "velocity_confidence_estimation_failed"
+    },
+    "99": {
+      "hard_fault": false,
+      "ident": "VelocityRateCalculationFailed",
+      "phrase": null,
+      "reason": "velocity rate calculation failed",
+      "retired": true,
+      "trace_name": "velocity_rate_calculation_failed"
+    }
+  },
   "phase": {
     "1": {
       "label": "ADC calibration",
