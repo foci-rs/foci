@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import textwrap
 import tomllib
 from pathlib import Path
 
@@ -76,12 +78,19 @@ RUST_KEYWORDS = {
     "virtual",
     "yield",
     "try",
+    "gen",
+    "_",
 }
 REQUIRED = {
     "phase": {"ident", "wire_code", "label", "trace_ident", "doc"},
 }
-# Only the host's miss/sentinel phase code 0 is reserved; it is never a real phase.
-RESERVED = {"phase": [0]}
+ERROR_REQUIRED = {"ident", "wire_code", "doc", "reason", "retired"}
+ERROR_OPTIONAL = {"trace_name", "phrase", "hard_fault"}
+ERROR_STRING_FIELDS = {"ident", "doc", "reason", "trace_name", "phrase"}
+ERROR_BOOL_FIELDS = {"retired", "hard_fault"}
+# Phase code 0 is the host's miss/sentinel value. Error code 0 is success, and error code 41 was
+# never assigned; none of them is ever a real entry.
+RESERVED = {"phase": [0], "error": [0, 41]}
 
 # Enum-level docs (fixed generator text, verbatim from the current source).
 COMMISSION_ENUM_DOC = [
@@ -89,6 +98,16 @@ COMMISSION_ENUM_DOC = [
     "",
     "Sent in the `foci_commission_phase` message on each phase transition.",
     "The Python module translates the `u8` code to a human-readable label.",
+]
+ERROR_ENUM_DOC = [
+    "Error variants for commissioning phase failures.",
+    "",
+    "Each live variant maps to a unique non-zero `status_code()` sent in the",
+    "`foci_commission_phase` Klipper message. Codes are stable and never renumbered or reused;",
+    "retired codes stay in the manifest and the host tables but have no variant here.",
+]
+STATUS_CODE_DOC = [
+    "Non-zero status code for the Klipper protocol message; stable across versions.",
 ]
 TO_U8_DOC = [
     "Encode to the wire representation used in the Klipper protocol message.",
@@ -140,6 +159,57 @@ def validate(m: dict) -> None:
                     raise ManifestError(f"{group}: {ident}.{field} must be a string")
             seen_codes.add(code)
             seen_idents.add(ident)
+    validate_errors(m)
+
+
+def validate_errors(m: dict) -> None:
+    entries = m.get("error")
+    if not isinstance(entries, list) or not entries:
+        raise ManifestError("group 'error' must be a non-empty array of tables")
+    blocked = set(m["reserved"]["error"])
+    seen_codes: set[int] = set()
+    seen_idents: set[str] = set()
+    previous = -1
+    for e in entries:
+        if not isinstance(e, dict):
+            raise ManifestError("error: entry is not a table")
+        ident = e.get("ident", "?")
+        keys = set(e.keys())
+        if not keys >= ERROR_REQUIRED or not keys <= ERROR_REQUIRED | ERROR_OPTIONAL:
+            raise ManifestError(
+                f"error: entry {ident} keys {sorted(keys)} must include "
+                f"{sorted(ERROR_REQUIRED)} and be within "
+                f"{sorted(ERROR_REQUIRED | ERROR_OPTIONAL)}"
+            )
+        for field in keys & ERROR_STRING_FIELDS:
+            if not isinstance(e[field], str):
+                raise ManifestError(f"error: {ident}.{field} must be a string")
+        for field in keys & ERROR_BOOL_FIELDS:
+            if not isinstance(e[field], bool):
+                raise ManifestError(f"error: {ident}.{field} must be a boolean")
+        code = e["wire_code"]
+        if not ident.isidentifier() or ident in RUST_KEYWORDS:
+            raise ManifestError(f"error: '{ident}' is not a valid non-keyword Rust identifier")
+        if isinstance(code, bool) or not isinstance(code, int) or not 0 <= code <= 255:
+            raise ManifestError(f"error: wire_code for {ident} must be int 0..=255")
+        if code in blocked:
+            raise ManifestError(f"error: wire_code {code} ({ident}) is reserved")
+        if code in seen_codes or ident in seen_idents:
+            raise ManifestError(f"error: duplicate code/ident near {ident}")
+        if code <= previous:
+            raise ManifestError(f"error: {ident} is out of code order")
+        if re.search(r"\bCode \d+", e["doc"]):
+            raise ManifestError(f"error: {ident}.doc must not state its code; the generator does")
+        seen_codes.add(code)
+        seen_idents.add(ident)
+        previous = code
+
+
+def error_trace_name(e: dict) -> str:
+    """foci-trace name of an error entry: explicit, else snake_case of the identifier."""
+    if "trace_name" in e:
+        return e["trace_name"]
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", e["ident"]).lower()
 
 
 def _doc(lines, indent):
@@ -167,6 +237,34 @@ def _decl_order(entries):
     return lines
 
 
+def _live_errors(m: dict) -> list:
+    return [e for e in m["error"] if not e["retired"]]
+
+
+def _error_doc(e: dict) -> str:
+    lines = textwrap.wrap(e["doc"].strip(), width=90)
+    lines.append(f"Code {e['wire_code']}.")
+    return _doc(lines, "    ")
+
+
+def _emit_errors(m: dict) -> list:
+    live = _live_errors(m)
+    out = ["\n", _doc(ERROR_ENUM_DOC, ""), f"{DERIVE}\npub enum CommissionError {{\n"]
+    for e in live:
+        out += [_error_doc(e), f"    {e['ident']},\n"]
+    out += ["}\n\nimpl CommissionError {\n", _doc(STATUS_CODE_DOC, "    ")]
+    out += ["    pub fn status_code(self) -> u8 {\n        match self {\n"]
+    out += [f"            Self::{e['ident']} => {e['wire_code']},\n" for e in live]
+    out += ["        }\n    }\n\n"]
+    out += [
+        "    /// Every live variant with its code, for tests.\n",
+        "    #[cfg(test)]\n    pub(crate) const ALL_LIVE: &'static [(Self, u8)] = &[\n",
+    ]
+    out += [f"        (Self::{e['ident']}, {e['wire_code']}),\n" for e in live]
+    out += ["    ];\n}\n"]
+    return out
+
+
 def emit_rust(m: dict) -> str:
     phase = [_doc(COMMISSION_ENUM_DOC, ""), f"{DERIVE}\npub enum CommissionPhase {{\n"]
     for e in m["phase"]:
@@ -181,6 +279,7 @@ def emit_rust(m: dict) -> str:
     phase += ["        }\n    }\n\n"]
     phase += _decl_order(m["phase"])
     phase += ["}\n"]
+    phase += _emit_errors(m)
     return RUST_HEADER + "".join(phase)
 
 
@@ -190,12 +289,38 @@ def _phase_table(m: dict, field: str) -> str:
     return "".join(o) + "}\n"
 
 
+def _error_table(name: str, pairs) -> str:
+    out = [f"{name}: dict[int, str] = {{\n"]
+    out += [f"    {code}: {json.dumps(text)},\n" for code, text in pairs]
+    return "".join(out) + "}\n"
+
+
 def emit_klipper(m: dict) -> str:
-    return PY_HEADER + _phase_table(m, "label")
+    errors = m["error"]
+    hard = ", ".join(str(e["wire_code"]) for e in errors if e.get("hard_fault"))
+    return (
+        PY_HEADER
+        + "# ruff: noqa: E501\n\n"
+        + _phase_table(m, "label")
+        + "\n"
+        + _error_table("COMMISSION_REASON_NAMES", [(e["wire_code"], e["reason"]) for e in errors])
+        + "\n"
+        + _error_table(
+            "FAILURE_PHRASES", [(e["wire_code"], e["phrase"]) for e in errors if "phrase" in e]
+        )
+        + f"\nHARD_FAULT_CODES: frozenset[int] = frozenset({{{hard}}})\n"
+    )
 
 
 def emit_trace(m: dict) -> str:
-    return PY_HEADER + _phase_table(m, "trace_ident")
+    return (
+        PY_HEADER
+        + _phase_table(m, "trace_ident")
+        + "\n"
+        + _error_table(
+            "COMMISSION_ERROR_NAMES", [(e["wire_code"], error_trace_name(e)) for e in m["error"]]
+        )
+    )
 
 
 TARGETS = [(RUST_OUT, emit_rust), (KLIPPER_OUT, emit_klipper), (TRACE_OUT, emit_trace)]
