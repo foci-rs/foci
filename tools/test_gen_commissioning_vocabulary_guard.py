@@ -402,6 +402,22 @@ def test_trace_ident_cannot_be_a_rust_keyword():
     _bad_trace("level", lambda es: es[0].update(ident="Self"))
 
 
+def test_constant_names_cannot_collide_across_groups_that_share_a_module():
+    _bad_trace(
+        "event",
+        lambda es: es.insert(
+            0,
+            {
+                "ident": "LevelInfo",
+                "wire_code": 10,
+                "subsystem": "TmcControl",
+                "doc": "Collides with the Info level constant.",
+                "retired": False,
+            },
+        ),
+    )
+
+
 def test_event_subsystem_must_exist_and_be_live():
     _bad_trace("event", lambda es: es[0].update(subsystem="NoSuch"))
     _bad_trace("event", lambda es: es[0].update(subsystem="Klipper"))

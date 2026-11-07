@@ -201,6 +201,8 @@ def validate_trace(m: dict) -> None:
     """Validate the level, subsystem, event and operation groups."""
     reserved = m["reserved"]
     subsystems: dict[str, bool] = {}
+    # Level, subsystem and event constants share one Rust module; operations have their own.
+    names_by_module: dict[str, set[str]] = {"trace": set(), "operation": set()}
     for group, (required, max_code, _prefix) in TRACE_GROUPS.items():
         entries = m.get(group)
         if not isinstance(entries, list) or not entries:
@@ -209,7 +211,7 @@ def validate_trace(m: dict) -> None:
         ranges = reserved["event_ranges"] if group == "event" else []
         seen_codes: set[int] = set()
         seen_idents: set[str] = set()
-        seen_names: set[str] = set()
+        seen_names = names_by_module["operation" if group == "operation" else "trace"]
         previous = -1
         for e in entries:
             if not isinstance(e, dict):
