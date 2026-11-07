@@ -398,6 +398,10 @@ def test_trace_ident_must_be_pascal_case_words():
         _bad_trace("level", lambda es, bad=bad: es[0].update(ident=bad))
 
 
+def test_trace_ident_cannot_be_a_rust_keyword():
+    _bad_trace("level", lambda es: es[0].update(ident="Self"))
+
+
 def test_event_subsystem_must_exist_and_be_live():
     _bad_trace("event", lambda es: es[0].update(subsystem="NoSuch"))
     _bad_trace("event", lambda es: es[0].update(subsystem="Klipper"))

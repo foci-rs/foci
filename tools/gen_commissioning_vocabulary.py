@@ -226,6 +226,8 @@ def validate_trace(m: dict) -> None:
                 raise ManifestError(f"{group}: {ident}.retired must be a boolean")
             if not PASCAL_IDENT.fullmatch(ident):
                 raise ManifestError(f"{group}: '{ident}' must be PascalCase words")
+            if ident in RUST_KEYWORDS:
+                raise ManifestError(f"{group}: '{ident}' is a Rust keyword and cannot be a variant")
             code = e["wire_code"]
             if isinstance(code, bool) or not isinstance(code, int) or not 0 <= code <= max_code:
                 raise ManifestError(f"{group}: wire_code for {ident} must be int 0..={max_code}")
