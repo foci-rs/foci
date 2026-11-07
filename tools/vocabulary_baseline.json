@@ -985,6 +985,75 @@
       "trace_name": "velocity_rate_calculation_failed"
     }
   },
+  "event": {
+    "100": {
+      "ident": "CommissionEngineStart",
+      "retired": false,
+      "subsystem": "Commissioning"
+    },
+    "101": {
+      "ident": "CommissionPhaseStart",
+      "retired": false,
+      "subsystem": "Commissioning"
+    },
+    "102": {
+      "ident": "CommissionPhaseEnd",
+      "retired": false,
+      "subsystem": "Commissioning"
+    },
+    "103": {
+      "ident": "CommissionEngineTerminal",
+      "retired": false,
+      "subsystem": "Commissioning"
+    },
+    "11": {
+      "ident": "SpiSampleDuration",
+      "retired": false,
+      "subsystem": "TmcControl"
+    },
+    "12": {
+      "ident": "PhaseBoundary",
+      "retired": false,
+      "subsystem": "StepTimer"
+    }
+  },
+  "level": {
+    "1": {
+      "ident": "Info"
+    },
+    "2": {
+      "ident": "Warn"
+    },
+    "3": {
+      "ident": "Error"
+    }
+  },
+  "operation": {
+    "1": {
+      "ident": "QueueStep",
+      "retired": false
+    },
+    "2": {
+      "ident": "SetNextStepDir",
+      "retired": false
+    },
+    "3": {
+      "ident": "ResetStepClock",
+      "retired": true
+    },
+    "4": {
+      "ident": "TmcControl",
+      "retired": false
+    },
+    "5": {
+      "ident": "StepperStop",
+      "retired": true
+    },
+    "6": {
+      "ident": "StepperLookup",
+      "retired": false
+    }
+  },
   "phase": {
     "1": {
       "label": "ADC calibration",
@@ -1029,6 +1098,36 @@
     "9": {
       "label": "Encoder alignment",
       "trace_ident": "EncoderAlign"
+    }
+  },
+  "subsystem": {
+    "1": {
+      "ident": "TmcControl",
+      "retired": false
+    },
+    "2": {
+      "ident": "StepTimer",
+      "retired": false
+    },
+    "3": {
+      "ident": "UsbTrace",
+      "retired": false
+    },
+    "4": {
+      "ident": "Klipper",
+      "retired": true
+    },
+    "5": {
+      "ident": "HomingEndstop",
+      "retired": true
+    },
+    "6": {
+      "ident": "SafetyShutdown",
+      "retired": false
+    },
+    "7": {
+      "ident": "Commissioning",
+      "retired": false
     }
   }
 }
