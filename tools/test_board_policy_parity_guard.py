@@ -89,7 +89,7 @@ def test_ouroboros_emit_metadata_reports_real_values_not_placeholders():
     text = read(OUROBOROS_USB_TRACE)
     emit_metadata = extract_fn(text, "emit_metadata")
 
-    policy = read(Path("boards/ouroboros-fw/src/usb_trace_policy.rs"))
+    policy = read(Path("shared/foci-firmware/src/trace/usb_trace_policy.rs"))
     for declaration in [
         "const CONTROL_DETAIL_HZ: u32 = 100;",
         "const STATUS_HZ: u32 = 10;",
