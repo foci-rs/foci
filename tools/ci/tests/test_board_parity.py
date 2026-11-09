@@ -56,7 +56,11 @@ def test_find_dictionary_json_raises_when_absent():
 
 def _dict(**overrides) -> dict:
     base = {
-        "commands": {"queue_step oid=%c interval=%u count=%hu add=%hi": 5},
+        "commands": {
+            "queue_step oid=%c interval=%u count=%hu add=%hi": 5,
+            "foci_commission_cancel oid=%c": 6,
+            "tmc_set_velocity_feedforward_rpm oid=%c enable=%c gain_permille=%hu": 7,
+        },
         "responses": {"stepper_position oid=%c pos=%i": 3},
         "output": {},
         "config": {
@@ -77,6 +81,32 @@ def _dict(**overrides) -> dict:
 
 def test_compare_identical_surfaces_has_no_problems():
     assert board_parity.compare_dictionaries(_dict(), _dict()) == []
+
+
+@pytest.mark.parametrize("name", sorted(board_parity.REQUIRED_COMMANDS))
+def test_compare_requires_host_facing_commands_on_both_boards(name):
+    full = _dict()
+    missing = _dict(
+        commands={
+            signature: number
+            for signature, number in full["commands"].items()
+            if signature.split(" ", 1)[0] != name
+        }
+    )
+
+    problems = board_parity.compare_dictionaries(missing, missing)
+
+    assert any(f"required command missing on OpenFFBoard: {name!r}" in p for p in problems)
+    assert any(f"required command missing on Ouroboros: {name!r}" in p for p in problems)
+
+
+def test_compare_rejects_the_retired_velocity_feedforward_command():
+    retired = _dict()
+    retired["commands"]["tmc_set_velocity_feedforward oid=%c enable=%c gain_permille=%hu"] = 8
+
+    problems = board_parity.compare_dictionaries(retired, retired)
+
+    assert any("retired command present on OpenFFBoard" in p for p in problems)
 
 
 def test_compare_allows_hardware_constant_value_differences():

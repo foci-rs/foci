@@ -90,6 +90,12 @@ ALLOWED_ENUM_CONTENT_DIFFERENCES = frozenset({"pin"})
 
 REQUIRED_STATIC_STRINGS = frozenset({"TMC current limit invalid"})
 
+# Commands the host extras depend on. Pair-wise parity cannot notice a command dropped from the
+# shared provider, because it vanishes from both boards.
+REQUIRED_COMMANDS = frozenset({"foci_commission_cancel", "tmc_set_velocity_feedforward_rpm"})
+# Retired commands that must not reappear under their old name.
+FORBIDDEN_COMMANDS = frozenset({"tmc_set_velocity_feedforward"})
+
 DIAGNOSTIC_COMMANDS = (
     "tmc_current_step_test",
     "tmc_current_vector_step_test",
@@ -178,6 +184,19 @@ def _compare_metadata(off: dict, our: dict) -> list[str]:
     return problems
 
 
+def _check_command_presence(board: str, dictionary: dict) -> list[str]:
+    commands = {signature.split(" ", 1)[0] for signature in dictionary.get("commands", {})}
+    problems = [
+        f"required command missing on {board}: {name!r}"
+        for name in sorted(REQUIRED_COMMANDS - commands)
+    ]
+    problems += [
+        f"retired command present on {board}: {name!r}"
+        for name in sorted(FORBIDDEN_COMMANDS & commands)
+    ]
+    return problems
+
+
 def compare_dictionaries(openffboard: dict, ouroboros: dict) -> list[str]:
     """Return messages for every unexpected surface difference.
 
@@ -202,6 +221,8 @@ def compare_dictionaries(openffboard: dict, ouroboros: dict) -> list[str]:
     )
     problems += _check_required_static_strings("OpenFFBoard", openffboard.get("enumerations", {}))
     problems += _check_required_static_strings("Ouroboros", ouroboros.get("enumerations", {}))
+    problems += _check_command_presence("OpenFFBoard", openffboard)
+    problems += _check_command_presence("Ouroboros", ouroboros)
     problems += _compare_metadata(openffboard, ouroboros)
     return problems
 
