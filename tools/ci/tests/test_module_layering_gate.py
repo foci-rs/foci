@@ -128,3 +128,53 @@ fn pick<'a>(x: &'a str) -> &'a str { x }
 use crate::tmc_control::interlock::clear;
 """
     assert gate.find_violations(source, ("tmc_control",)) == [(3, "tmc_control")]
+
+
+SOURCE_WITH_TEST_ITEMS = """
+use foci_tmc4671::registers::STATUS_FLAGS;
+
+#[cfg(test)]
+fn helper_before_production() -> u32 {
+    STATUS_FLAGS.addr() // not a write
+}
+
+pub async fn clear(tmc: &mut T) {
+    tmc.write_register(STATUS_FLAGS, 0).await;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn writes_status_flags() {
+        backend.write_register(STATUS_FLAGS, 0).await;
+    }
+}
+"""
+
+
+def test_strip_cfg_test_items_removes_attributed_fns_and_modules():
+    stripped = gate.strip_cfg_test_items(SOURCE_WITH_TEST_ITEMS)
+    assert "helper_before_production" not in stripped
+    assert "mod tests" not in stripped
+    assert "pub async fn clear" in stripped
+
+
+UNBALANCED_BRACE_STRING_LITERAL = """
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn splits_on_a_bare_closing_brace() {
+        let body = source.split("\\n}\\n").next().unwrap();
+    }
+}
+
+pub fn production() {}
+"""
+
+
+def test_strip_cfg_test_items_survives_a_bare_brace_inside_a_string_literal():
+    stripped = gate.strip_cfg_test_items(UNBALANCED_BRACE_STRING_LITERAL)
+    assert "splits_on_a_bare_closing_brace" not in stripped
+    assert "pub fn production" in stripped

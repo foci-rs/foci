@@ -18,8 +18,6 @@ import re
 import sys
 from pathlib import Path
 
-from status_flags_clear_gate import strip_cfg_test_items
-
 FORBIDDEN = {
     "commissioning": ("commission_dispatch", "tmc_control"),
     "commission_dispatch": ("tmc_control",),
@@ -29,6 +27,100 @@ MOD_DECLARATION = re.compile(r"((?:#\[[^\]]*\]\s*)*)(?:pub(?:\([a-z]+\))?\s+)?mo
 CFG_TEST = "#[cfg(test)]"
 CHAR_LITERAL = re.compile(r"'(?:\\[^']+|[^\\'])'")
 PATH_ATTR = re.compile(r'#\[path\s*=\s*"([^"]+)"\]')
+
+
+def strip_cfg_test_items(source: str) -> str:
+    """Blank out every item that carries a `#[cfg(test)]` attribute.
+
+    The item runs from the attribute to the end of its brace-balanced body
+    (or to the terminating `;` for a body-less item). Blanking rather than
+    deleting keeps line numbers stable for reporting.
+    """
+
+    out = list(source)
+    index = 0
+    while True:
+        start = source.find(CFG_TEST, index)
+        if start < 0:
+            break
+        end = _item_end(source, start + len(CFG_TEST))
+        for pos in range(start, end):
+            if out[pos] != "\n":
+                out[pos] = " "
+        index = end
+    return "".join(out)
+
+
+def _item_end(source: str, pos: int) -> int:
+    depth = 0
+    seen_brace = False
+    length = len(source)
+    while pos < length:
+        char = source[pos]
+        skip_to = _skip_line_comment(source, pos)
+        skip_to = skip_to if skip_to is not None else _skip_block_comment(source, pos)
+        skip_to = skip_to if skip_to is not None else _skip_string_literal(source, pos)
+        skip_to = skip_to if skip_to is not None else _skip_char_literal(source, pos)
+        if skip_to is not None:
+            pos = skip_to
+            continue
+        if char == "{":
+            depth += 1
+            seen_brace = True
+        elif char == "}":
+            depth -= 1
+            if seen_brace and depth == 0:
+                return pos + 1
+        elif char == ";" and not seen_brace:
+            return pos + 1
+        pos += 1
+    return length
+
+
+def _skip_line_comment(source: str, pos: int) -> int | None:
+    if source[pos : pos + 2] != "//":
+        return None
+    length = len(source)
+    newline = source.find("\n", pos)
+    return length if newline < 0 else newline
+
+
+def _skip_block_comment(source: str, pos: int) -> int | None:
+    if source[pos : pos + 2] != "/*":
+        return None
+    length = len(source)
+    end_comment = source.find("*/", pos + 2)
+    return length if end_comment < 0 else end_comment + 2
+
+
+def _skip_string_literal(source: str, pos: int) -> int | None:
+    if source[pos] != '"':
+        return None
+    length = len(source)
+    cursor = pos + 1
+    while cursor < length and source[cursor] != '"':
+        cursor += 2 if source[cursor] == "\\" else 1
+    return cursor + 1
+
+
+def _skip_char_literal(source: str, pos: int) -> int | None:
+    if source[pos] != "'":
+        return None
+    length = len(source)
+    inner = pos + 1
+    if inner < length and source[inner] == "\\":
+        inner += 1
+        if inner < length and source[inner] == "u" and source[inner + 1 : inner + 2] == "{":
+            brace_end = source.find("}", inner)
+            if brace_end < 0:
+                return None
+            inner = brace_end
+        inner += 1
+    else:
+        inner += 1
+    if inner < length and source[inner] == "'":
+        return inner + 1
+    return None
 
 
 def strip_comments_and_strings(source: str, *, strings: bool = True) -> str:
