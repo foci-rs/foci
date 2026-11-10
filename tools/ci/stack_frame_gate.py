@@ -21,21 +21,27 @@ STACK_MARKER_SYMBOL = re.compile(
 
 @dataclass(frozen=True)
 class FrameBudget:
-    """One demangled symbol fragment and its maximum local stack allocation."""
+    """One demangled symbol fragment and its maximum local stack allocation.
+
+    With ``regex`` set, ``symbol_fragment`` is a regular expression searched in the symbol.
+    """
 
     label: str
     symbol_fragment: str
     maximum_bytes: int
     exact_symbol: bool = False
     optional: bool = False
+    regex: bool = False
 
 
 FRAME_BUDGETS = (
     FrameBudget("main", "main", 38_000, exact_symbol=True),
     FrameBudget(
         "tmc_control poll",
-        "openffboard_fw::app::tmc_control::",
+        r"^<foci_firmware::tmc_control::control_loop::TmcControlLoop<openffboard_fw::"
+        r".*>::run::\{closure#0\}$",
         19_000,
+        regex=True,
     ),
     FrameBudget(
         "request handler",
@@ -51,6 +57,7 @@ def extract_frame_bytes(
     symbol_fragment: str,
     *,
     exact_symbol: bool = False,
+    regex: bool = False,
 ) -> int:
     """Return the initial local-stack allocation for one demangled frame."""
 
@@ -61,7 +68,11 @@ def extract_frame_bytes(
         if match is None:
             continue
         symbol = match.group(1)
-        if symbol == symbol_fragment or (not exact_symbol and symbol_fragment in symbol):
+        if regex:
+            matched = re.search(symbol_fragment, symbol) is not None
+        else:
+            matched = symbol == symbol_fragment or (not exact_symbol and symbol_fragment in symbol)
+        if matched:
             start = index + 1
             break
     if start is None:
@@ -94,7 +105,10 @@ def measure_budgets(
     for budget in budgets:
         try:
             measured = extract_frame_bytes(
-                disassembly, budget.symbol_fragment, exact_symbol=budget.exact_symbol
+                disassembly,
+                budget.symbol_fragment,
+                exact_symbol=budget.exact_symbol,
+                regex=budget.regex,
             )
         except ValueError as error:
             if not (budget.optional and str(error).startswith("frame not found")):

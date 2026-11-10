@@ -32,6 +32,34 @@ def test_extracts_all_initial_stack_subtractions():
     )
 
 
+LOOP_DISASSEMBLY = """
+0800105c <core::ptr::drop_glue::<<foci_firmware::tmc_control::control_loop::TmcControlLoop<\
+openffboard_fw::board::Board, 1>>::route_request::{closure#0}>>:
+ 800105c: b081          sub sp, #0x4
+08031218 <<foci_firmware::tmc_control::control_loop::TmcControlLoop<\
+openffboard_fw::board::Board, 1>>::run::{closure#0}>:
+ 8031218: b5f0          push {r4, r5, r6, r7, lr}
+ 803121a: af03          add r7, sp, #0xc
+ 8031220: f5ad 5d21     sub.w sp, sp, #0x2840
+ 8031224: b087          sub sp, #0x1c
+ 8031226: 9123          str r1, [sp, #0x8c]
+"""
+
+
+def test_regex_budget_finds_the_shared_loop_poll_frame_past_drop_glue():
+    budget = stack_frame_gate.FrameBudget(
+        "tmc_control poll",
+        r"^<foci_firmware::tmc_control::control_loop::TmcControlLoop<openffboard_fw::"
+        r".*>::run::\{closure#0\}$",
+        19_000,
+        regex=True,
+    )
+
+    ((_, measured),) = stack_frame_gate.measure_budgets(LOOP_DISASSEMBLY, (budget,))
+
+    assert measured == 0x2840 + 0x1C
+
+
 def test_rejects_missing_named_frame():
     with pytest.raises(ValueError, match="frame not found"):
         stack_frame_gate.extract_frame_bytes(DISASSEMBLY, "missing::frame")
