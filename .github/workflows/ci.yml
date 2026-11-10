@@ -16,7 +16,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Rust toolchain
@@ -47,7 +47,7 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Rust toolchain
@@ -70,10 +70,10 @@ jobs:
     name: Static gates
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Vocabulary codegen drift gate
@@ -122,7 +122,7 @@ jobs:
             diag: "on"
             features: "--features diagnostics"
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Rust toolchain
@@ -135,7 +135,7 @@ jobs:
           shared-key: boards-${{ matrix.board }}-${{ matrix.diag }}
       - name: cargo build (release)
         run: cargo build -p ${{ matrix.package }} --target ${{ matrix.target }} --release ${{ matrix.features }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: elf-${{ matrix.board }}-${{ matrix.diag }}
           path: target/${{ matrix.target }}/release/${{ matrix.package }}
@@ -145,7 +145,7 @@ jobs:
     name: Type sizes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install nightly Rust toolchain (RTIC future-size probe)
@@ -170,7 +170,7 @@ jobs:
             --target thumbv7em-none-eabihf --release \
             > ouroboros-fw-type-sizes.txt 2>&1
           grep -q print-type-size ouroboros-fw-type-sizes.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: type-sizes
           path: "*-type-sizes.txt"
@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [boards, typesizes]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Rust toolchain
@@ -189,12 +189,12 @@ jobs:
         with:
           toolchain: 1.98.1
           components: llvm-tools-preview
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install gate deps
         run: pip install -r tools/requirements.txt
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Board command/reply parity gate

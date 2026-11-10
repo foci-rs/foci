@@ -20,7 +20,7 @@ jobs:
           - board: ouroboros-fw
             target: thumbv7em-none-eabihf
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           submodules: recursive
       - name: Install Rust toolchain
@@ -54,7 +54,7 @@ jobs:
           out="${{ matrix.board }}-v${{ steps.version.outputs.version }}"
           sha256sum "${out}.bin" > "${out}.bin.sha256"
           sha256sum "${out}.elf" > "${out}.elf.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.board }}
           path: |
@@ -72,7 +72,7 @@ jobs:
       actions: read
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -80,7 +80,7 @@ jobs:
         with:
           tool: git-cliff
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Verify the tagged commit is still reachable from main
@@ -106,7 +106,7 @@ jobs:
           echo "kind=$(python tools/ci/release_version.py --tag "${GITHUB_REF_NAME}")" >> "$GITHUB_OUTPUT"
       - name: Generate release notes
         run: git-cliff --config cliff.toml --tag "${GITHUB_REF_NAME}" --output release-notes.md
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
       - name: Publish GitHub release
