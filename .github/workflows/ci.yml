@@ -94,9 +94,33 @@ jobs:
       - name: Firmware module layering gate
         run: python tools/ci/module_layering_gate.py
 
-  workspace:
-    name: Workspace stable
+  boards:
+    name: Build ${{ matrix.board }} (diagnostics ${{ matrix.diag }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: openffboard
+            package: openffboard-fw
+            target: thumbv7em-none-eabi
+            diag: "off"
+            features: ""
+          - board: openffboard
+            package: openffboard-fw
+            target: thumbv7em-none-eabi
+            diag: "on"
+            features: "--features diagnostics"
+          - board: ouroboros
+            package: ouroboros-fw
+            target: thumbv7em-none-eabihf
+            diag: "off"
+            features: ""
+          - board: ouroboros
+            package: ouroboros-fw
+            target: thumbv7em-none-eabihf
+            diag: "on"
+            features: "--features diagnostics"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -106,52 +130,90 @@ jobs:
         with:
           toolchain: 1.98.1
           targets: thumbv7em-none-eabi, thumbv7em-none-eabihf
-          components: clippy, rustfmt, llvm-tools-preview
       - uses: Swatinem/rust-cache@v2
-      - name: cargo build (openffboard board, release)
-        run: cargo build -p openffboard-fw --target thumbv7em-none-eabi --release
-      - name: cargo build (ouroboros board, release)
-        run: cargo build -p ouroboros-fw --target thumbv7em-none-eabihf --release
-      - name: Set up Python for board parity gate
-        uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - name: Install board parity gate deps
-        run: pip install -r tools/requirements.txt
-      - name: Board command/reply parity gate
-        run: python tools/ci/board_parity.py --diagnostics off
-      - name: cargo build (openffboard board, release, diagnostics)
-        run: cargo build -p openffboard-fw --target thumbv7em-none-eabi --release --features diagnostics
-      - name: cargo build (ouroboros board, release, diagnostics)
-        run: cargo build -p ouroboros-fw --target thumbv7em-none-eabihf --release --features diagnostics
-      - name: Board command/reply parity gate (diagnostics)
-        run: python tools/ci/board_parity.py --diagnostics on
-      - name: cargo build (openffboard board, release)
-        run: cargo build -p openffboard-fw --target thumbv7em-none-eabi --release
-      - name: cargo build (ouroboros board, release)
-        run: cargo build -p ouroboros-fw --target thumbv7em-none-eabihf --release
-      - name: OpenFFBoard commissioning stack-frame gate
-        run: python tools/ci/stack_frame_gate.py
-      - name: mkdir rtic-future-gate artifact dir
-        run: mkdir -p target/rtic-future-gate
-      - name: Save openffboard-fw release ELF for the RTIC future gate
-        run: cp target/thumbv7em-none-eabi/release/openffboard-fw target/rtic-future-gate/openffboard-fw
-      - name: Save ouroboros-fw release ELF for the RTIC future gate
-        run: cp target/thumbv7em-none-eabihf/release/ouroboros-fw target/rtic-future-gate/ouroboros-fw
+          shared-key: boards-${{ matrix.board }}-${{ matrix.diag }}
+      - name: cargo build (release)
+        run: cargo build -p ${{ matrix.package }} --target ${{ matrix.target }} --release ${{ matrix.features }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elf-${{ matrix.board }}-${{ matrix.diag }}
+          path: target/${{ matrix.target }}/release/${{ matrix.package }}
+          if-no-files-found: error
+
+  typesizes:
+    name: Type sizes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
       - name: Install nightly Rust toolchain (RTIC future-size probe)
         uses: dtolnay/rust-toolchain@master
         with:
           toolchain: nightly
           targets: thumbv7em-none-eabi, thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: typesizes
       - name: Capture openffboard-fw type sizes (release)
         run: |
+          cargo +nightly clean -p openffboard-fw --release --target thumbv7em-none-eabi
           RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build -p openffboard-fw \
             --target thumbv7em-none-eabi --release \
             > openffboard-fw-type-sizes.txt 2>&1
+          grep -q print-type-size openffboard-fw-type-sizes.txt
       - name: Capture ouroboros-fw type sizes (release)
         run: |
+          cargo +nightly clean -p ouroboros-fw --release --target thumbv7em-none-eabihf
           RUSTFLAGS="-Zprint-type-sizes" cargo +nightly build -p ouroboros-fw \
             --target thumbv7em-none-eabihf --release \
             > ouroboros-fw-type-sizes.txt 2>&1
+          grep -q print-type-size ouroboros-fw-type-sizes.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: type-sizes
+          path: "*-type-sizes.txt"
+          if-no-files-found: error
+
+  gates:
+    name: Firmware gates
+    runs-on: ubuntu-latest
+    needs: [boards, typesizes]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.98.1
+          components: llvm-tools-preview
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install gate deps
+        run: pip install -r tools/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Board command/reply parity gate
+        run: |
+          python tools/ci/board_parity.py --diagnostics off \
+            --openffboard artifacts/elf-openffboard-off/openffboard-fw \
+            --ouroboros artifacts/elf-ouroboros-off/ouroboros-fw
+      - name: Board command/reply parity gate (diagnostics)
+        run: |
+          python tools/ci/board_parity.py --diagnostics on \
+            --openffboard artifacts/elf-openffboard-on/openffboard-fw \
+            --ouroboros artifacts/elf-ouroboros-on/ouroboros-fw
+      - name: OpenFFBoard commissioning stack-frame gate
+        run: python tools/ci/stack_frame_gate.py --elf artifacts/elf-openffboard-off/openffboard-fw
+      - name: Stage inputs for the RTIC future gate
+        run: |
+          mkdir -p target/rtic-future-gate
+          cp artifacts/elf-openffboard-off/openffboard-fw target/rtic-future-gate/openffboard-fw
+          cp artifacts/elf-ouroboros-off/ouroboros-fw target/rtic-future-gate/ouroboros-fw
+          cp artifacts/type-sizes/*-type-sizes.txt .
       - name: RTIC tmc_control future-size and free-SRAM gate
         run: python tools/ci/rtic_future_gate.py
