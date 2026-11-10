@@ -87,6 +87,8 @@ jobs:
         run: python tools/ci/stack_frame_gate.py
       - name: STATUS_FLAGS clear-site gate
         run: python tools/ci/status_flags_clear_gate.py
+      - name: Firmware module layering gate
+        run: python tools/ci/module_layering_gate.py
       - name: mkdir rtic-future-gate artifact dir
         run: mkdir -p target/rtic-future-gate
       - name: Save openffboard-fw release ELF for the RTIC future gate
