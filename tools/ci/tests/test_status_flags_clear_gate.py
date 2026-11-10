@@ -66,7 +66,9 @@ def test_main_passes_when_only_allowlisted_files_write(tmp_path):
     src = tmp_path / "shared" / "foci-firmware" / "src" / "tmc_control"
     src.mkdir(parents=True)
     (src / "bootstrap.rs").write_text("retry_plain_write(backend, STATUS_FLAGS, 0)\n")
-    (src / "interlock.rs").write_text("tmc.write_register(STATUS_FLAGS, 0).await\n")
+    commissioning = tmp_path / "shared" / "foci-firmware" / "src" / "commissioning"
+    commissioning.mkdir(parents=True)
+    (commissioning / "interlock.rs").write_text("tmc.write_register(STATUS_FLAGS, 0).await\n")
     assert gate.main(["--workspace-root", str(tmp_path)]) == 0
 
 

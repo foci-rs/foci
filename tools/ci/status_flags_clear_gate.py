@@ -2,7 +2,7 @@
 
 TMC4671 STATUS_FLAGS bits are sticky. Every production clear outside the
 bootstrap safety step must go through the guarded helpers in
-tmc_control/interlock.rs so the fault interlock is consulted first. This gate
+commissioning/interlock.rs so the fault interlock is consulted first. This gate
 strips `#[cfg(test)]`-attributed items by brace matching and reports any raw
 clear in a file outside the allowlist.
 """
@@ -20,7 +20,7 @@ CLEAR_PATTERNS = (
 )
 ALLOWED_WRITERS = (
     Path("shared/foci-firmware/src/tmc_control/bootstrap.rs"),
-    Path("shared/foci-firmware/src/tmc_control/interlock.rs"),
+    Path("shared/foci-firmware/src/commissioning/interlock.rs"),
 )
 CFG_TEST = "#[cfg(test)]"
 
