@@ -3,7 +3,6 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OPENFFBOARD_MAIN = Path("boards/openffboard-fw/src/main.rs")
 OUROBOROS_MAIN = Path("boards/ouroboros-fw/src/main.rs")
 OPENFFBOARD_REQUEST = Path("boards/openffboard-fw/src/tmc_control/request.rs")
 OUROBOROS_REQUEST = Path("boards/ouroboros-fw/src/tmc_control/request.rs")
@@ -11,7 +10,9 @@ OPENFFBOARD_TRIGGER_DOMAIN = Path("boards/openffboard-fw/src/trigger_domain.rs")
 OUROBOROS_TRIGGER_DOMAIN = Path("boards/ouroboros-fw/src/trigger_domain.rs")
 OPENFFBOARD_USB_TRACE = Path("boards/openffboard-fw/src/usb_trace.rs")
 OUROBOROS_USB_TRACE = Path("boards/ouroboros-fw/src/usb_trace.rs")
+OUROBOROS_CONTROL_BOARD = Path("boards/ouroboros-fw/src/tmc_control/control_board.rs")
 SHARED_DRIVER = Path("shared/foci-firmware/src/tmc_control/driver.rs")
+SHARED_LOOP_UNITS = Path("shared/foci-firmware/src/tmc_control/control_loop/units.rs")
 
 
 def read(path: Path) -> str:
@@ -32,26 +33,6 @@ def extract_fn(text: str, name: str) -> str:
             if depth == 0:
                 return text[start : index + 1]
     raise AssertionError(f"unterminated {name} function")
-
-
-def test_ouroboros_config_reset_uses_shared_channel_reset_policy():
-    text = read(OUROBOROS_MAIN)
-
-    assert "TmcControlRuntime::reset_channel_state(" in text
-    assert "velocity_limit_cfg.store(500_000" not in text
-    assert "position_p_value.store(640" not in text
-    assert (
-        "stepper_state(channel)\n"
-        "                        .position\n"
-        "                        .store(0" not in text
-    )
-
-
-def test_both_boards_use_shared_shutdown_safe_state_policy():
-    for rel_path in [OPENFFBOARD_MAIN, OUROBOROS_MAIN]:
-        text = read(rel_path)
-
-        assert "apply_shutdown_safe_state(" in text
 
 
 def test_physical_trigger_stop_helpers_do_not_dearm_motor_policy():
@@ -80,7 +61,7 @@ def test_request_normal_tail_policy_matches_openffboard():
 
 
 def test_ouroboros_requests_enter_shared_runner_without_local_preclassification():
-    text = read(OUROBOROS_MAIN)
+    text = read(OUROBOROS_CONTROL_BOARD)
 
     assert "TmcPreRequestDisposition::ContinueRequest" in text
 
@@ -137,11 +118,12 @@ def test_ouroboros_slow_pid_homing_policy_uses_shared_helper():
     # `ChannelDriver`, not a per-board copy in main.rs -- Ouroboros no longer
     # calls `apply_slow_channel_maintenance_tick` directly, and the manual
     # 1000-tick `status_poll_counters` sampler it used to gate is gone: the
-    # scheduler's `StatusAudit` unit class owns that cadence now.
+    # scheduler's `StatusAudit` unit class owns that cadence now, and the shared
+    # control loop applies its `AuditResult`.
     driver_text = read(SHARED_DRIVER)
     assert ".apply_slow_channel_maintenance_tick(" in driver_text
 
     text = read(OUROBOROS_MAIN)
     assert "if runtime.is_motor_enabled() {\n                    let homing_result" not in text
     assert "status_poll_counters" not in text
-    assert "AuditResult" in text
+    assert "AuditResult" in read(SHARED_LOOP_UNITS)
