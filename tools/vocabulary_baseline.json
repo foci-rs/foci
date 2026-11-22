@@ -1052,6 +1052,14 @@
     "6": {
       "ident": "StepperLookup",
       "retired": false
+    },
+    "7": {
+      "ident": "StepTimerCompare",
+      "retired": false
+    },
+    "8": {
+      "ident": "StepQueueDepth",
+      "retired": false
     }
   },
   "phase": {

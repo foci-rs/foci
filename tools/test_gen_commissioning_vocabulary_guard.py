@@ -462,6 +462,8 @@ _RUST_NAMES = {
         "TMC_CONTROL",
         "STEPPER_STOP",
         "STEPPER_LOOKUP",
+        "STEP_TIMER_COMPARE",
+        "STEP_QUEUE_DEPTH",
     ],
 }
 
