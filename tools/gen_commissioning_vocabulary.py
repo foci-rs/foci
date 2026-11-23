@@ -15,7 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "shared/foci-firmware/src/commissioning/vocabulary.toml"
 RUST_OUT = ROOT / "shared/foci-firmware/src/commissioning/vocabulary_generated.rs"
 KLIPPER_OUT = ROOT / "host/klipper-foci/klipper_foci/klipper_foci/_vocabulary_generated.py"
-TRACE_OUT = ROOT / "host/foci-trace/foci_trace/_vocabulary_generated.py"
+
+# Accept either old (foci_trace/) or new (python/foci_trace/) layout, preferring new.
+TRACE_OUT_NEW = ROOT / "host/foci-trace/python/foci_trace/_vocabulary_generated.py"
+TRACE_OUT_OLD = ROOT / "host/foci-trace/foci_trace/_vocabulary_generated.py"
+TRACE_OUT = TRACE_OUT_NEW if TRACE_OUT_NEW.parent.parent.is_dir() else TRACE_OUT_OLD
+
 TRACE_RUST_OUT = ROOT / "shared/foci-firmware/src/trace/vocabulary_generated.rs"
 OPERATION_RUST_OUT = ROOT / "shared/foci-firmware/src/diagnostic_operation_generated.rs"
 
