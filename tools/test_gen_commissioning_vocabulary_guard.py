@@ -177,6 +177,14 @@ def test_generator_idempotent():
         assert path.read_text() == emit(m)
 
 
+def test_generator_idempotent_trace_host_rust():
+    """The trace host Rust vocabulary is generated only when the directory exists."""
+    m = genvocab.load()
+    genvocab.validate(m)
+    if genvocab.TRACE_HOST_RUST_OUT.parent.is_dir():
+        assert genvocab.TRACE_HOST_RUST_OUT.read_text() == genvocab.emit_trace_host_rust(m)
+
+
 def test_check_mode_clean():
     assert genvocab.main(["--check"]) == 0
 

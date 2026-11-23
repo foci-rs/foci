@@ -91,12 +91,20 @@ jobs:
             git -C host/foci-trace ls-files --error-unmatch foci_trace/_vocabulary_generated.py
             TRACE_VOCAB=foci_trace/_vocabulary_generated.py
           fi
+          # Check the foci-trace-proto Rust vocabulary only when the directory exists.
+          if [ -d host/foci-trace/foci-trace-proto ]; then
+            git -C host/foci-trace ls-files --error-unmatch foci-trace-proto/src/vocabulary_generated.rs
+          fi
           python tools/gen_commissioning_vocabulary.py
           git -C shared/foci-firmware diff --exit-code -- src/commissioning/vocabulary_generated.rs
           git -C shared/foci-firmware diff --exit-code -- src/trace/vocabulary_generated.rs
           git -C shared/foci-firmware diff --exit-code -- src/diagnostic_operation_generated.rs
           git -C host/klipper-foci diff --exit-code -- klipper_foci/klipper_foci/_vocabulary_generated.py
           git -C host/foci-trace diff --exit-code -- "$TRACE_VOCAB"
+          # Check drift in the foci-trace-proto Rust vocabulary when it exists.
+          if [ -d host/foci-trace/foci-trace-proto ]; then
+            git -C host/foci-trace diff --exit-code -- foci-trace-proto/src/vocabulary_generated.rs
+          fi
       - name: Firmware module layering gate
         run: python tools/ci/module_layering_gate.py
 
