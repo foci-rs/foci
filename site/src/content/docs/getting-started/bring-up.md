@@ -44,13 +44,25 @@ Stage reference:
 FOCI_SETUP STEPPER=stepper_x
 ```
 
-Identifies motor resistance and inductance and applies current gains.
+Identifies motor resistance and inductance, applies current gains and
+installs starting gains for the outer velocity and position loops.
 Defaults to the `balanced` profile. Pass `PROFILE=conservative` or
 `PROFILE=stiff` to change it.
 
+To measure the axis, setup fires four torque pulses in the same
+direction: one discarded seating pulse, then three measured ones. The
+toolhead moves a small distance. Run setup before homing, and centre
+the axis first so it has room to move.
+
 ```text
-FOCI_SETUP stepper_x: SUCCEEDED, resistance/inductance identified, current gains applied.
+FOCI_SETUP stepper_x: SUCCEEDED, resistance/inductance identified, current gains applied; outer-loop starting gains installed: velocity_p=516 velocity_i=258 position_p=164 plant_gain=16.7 rad/s^2 per count. Tune them with foci-tune.
 ```
+
+The installed gains are starting points. Tune them with foci-tune.
+
+If setup fails with a transient failure, the console tells you to send
+`M84`, wait at least 45 seconds and run `FOCI_SETUP` again. Do not run
+setup back to back.
 
 ### Warnings
 

@@ -27,6 +27,11 @@ different tracking-versus-quietness tradeoff, edit `pid_position_p`
 yourself at any time (see Manual tuning below): lower values settle less
 precisely but hold quieter.
 
+Lowering `pid_position_p` also increases homing lag and can break
+sensorless homing. On the reference CoreXY, a comparison on 2026-11-23
+homed at 164 and 120 but not at 82. Homing lag at 150 mm/s was about
+0.22 mm at 164 and 0.30 mm at 120.
+
 ## Rough or loud motion while printing
 
 An axis that never completed [Tuning](/getting-started/tuning/) runs on
@@ -142,7 +147,7 @@ to look.
 | `pid_torque_i` | Buzzing while stationary, instability | Slowly loses position under static load |
 | `pid_flux_p` | Audible noise, wastes current holding position | Reduced top speed or torque |
 | `pid_flux_i` | Overshoots and oscillates, wastes current correcting it | Slow to correct, wastes current on rapid moves |
-| `pid_position_p` | Overshoots and oscillates on stops, buzzing while holding | Large position error, rounded corners, undersized prints |
+| `pid_position_p` | Overshoots and oscillates on stops, buzzing while holding | Large position error, rounded corners, undersized prints, more homing lag (sensorless homing can fail) |
 | `pid_position_i` | Overshoot on corners with a "hook back" correction, best left at 0 | Drift accumulates over a print, offset layers |
 | `pid_velocity_p` | Speed oscillates at target, ringing-like print artifacts | Lags behind target speed, rounded corners |
 | `pid_velocity_i` | Speed oscillations | Slightly slower than commanded under load |

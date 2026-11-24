@@ -184,6 +184,10 @@ On the Pi:
 To reflash later, for a firmware update, repeat the Download and Flash
 steps. Katapult is already there waiting.
 
+Update the host wheels and the firmware together. An older host ignores
+the plant gain value that newer firmware reports, and a newer host
+against older firmware reports it as unavailable.
+
 ## 3. Installing foci-tune
 
 foci-tune is the service you tune with later. It runs on the Pi next to
