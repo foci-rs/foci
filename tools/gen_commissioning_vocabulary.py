@@ -16,10 +16,16 @@ MANIFEST = ROOT / "shared/foci-firmware/src/commissioning/vocabulary.toml"
 RUST_OUT = ROOT / "shared/foci-firmware/src/commissioning/vocabulary_generated.rs"
 KLIPPER_OUT = ROOT / "host/klipper-foci/klipper_foci/klipper_foci/_vocabulary_generated.py"
 
-# Accept either old (foci_trace/) or new (python/foci_trace/) layout, preferring new.
+# Accept the old (foci_trace/) or new (python/foci_trace/) layout, preferring new. When the Python
+# package is gone (the Rust-only end state) there is no Python target and TRACE_OUT is None.
 TRACE_OUT_NEW = ROOT / "host/foci-trace/python/foci_trace/_vocabulary_generated.py"
 TRACE_OUT_OLD = ROOT / "host/foci-trace/foci_trace/_vocabulary_generated.py"
-TRACE_OUT = TRACE_OUT_NEW if TRACE_OUT_NEW.parent.parent.is_dir() else TRACE_OUT_OLD
+if TRACE_OUT_NEW.parent.is_dir():
+    TRACE_OUT: Path | None = TRACE_OUT_NEW
+elif TRACE_OUT_OLD.parent.is_dir():
+    TRACE_OUT = TRACE_OUT_OLD
+else:
+    TRACE_OUT = None
 
 TRACE_RUST_OUT = ROOT / "shared/foci-firmware/src/trace/vocabulary_generated.rs"
 OPERATION_RUST_OUT = ROOT / "shared/foci-firmware/src/diagnostic_operation_generated.rs"
@@ -587,10 +593,11 @@ def emit_trace_host_rust(m: dict) -> str:
 TARGETS = [
     (RUST_OUT, emit_rust),
     (KLIPPER_OUT, emit_klipper),
-    (TRACE_OUT, emit_trace),
     (TRACE_RUST_OUT, emit_trace_rust),
     (OPERATION_RUST_OUT, emit_operation_rust),
 ]
+if TRACE_OUT is not None:
+    TARGETS.append((TRACE_OUT, emit_trace))
 
 
 def main(argv=None) -> int:
