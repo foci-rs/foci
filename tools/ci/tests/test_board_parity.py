@@ -60,6 +60,7 @@ def _dict(**overrides) -> dict:
             "queue_step oid=%c interval=%u count=%hu add=%hi": 5,
             "foci_commission_cancel oid=%c": 6,
             "tmc_set_velocity_feedforward_rpm oid=%c enable=%c gain_permille=%hu": 7,
+            "tmc_set_idle_flux oid=%c flux_ma=%u": 9,
         },
         "responses": {"stepper_position oid=%c pos=%i": 3},
         "output": {},
@@ -98,6 +99,28 @@ def test_compare_requires_host_facing_commands_on_both_boards(name):
 
     assert any(f"required command missing on OpenFFBoard: {name!r}" in p for p in problems)
     assert any(f"required command missing on Ouroboros: {name!r}" in p for p in problems)
+
+
+def test_compare_requires_the_idle_flux_default_to_match_on_both_boards():
+    zero = _dict(config={"FOCI_DEFAULT_IDLE_FLUX_MA": 0})
+    assert board_parity.compare_dictionaries(zero, zero) == []
+
+    drifted = _dict(config={"FOCI_DEFAULT_IDLE_FLUX_MA": 425})
+    problems = board_parity.compare_dictionaries(zero, drifted)
+
+    assert any(
+        "'FOCI_DEFAULT_IDLE_FLUX_MA' value differs: OpenFFBoard=0 Ouroboros=425" in p
+        for p in problems
+    )
+
+
+@pytest.mark.parametrize("name", sorted(board_parity.REQUIRED_CONSTANTS))
+def test_required_constants_are_flagged_when_a_board_omits_them(name):
+    assert board_parity.check_required_constants("Ouroboros", _dict(config={name: 1})) == []
+
+    problems = board_parity.check_required_constants("Ouroboros", _dict(config={}))
+
+    assert problems == [f"required constant missing on Ouroboros: {name!r}"]
 
 
 def test_compare_rejects_the_retired_velocity_feedforward_command():
@@ -485,7 +508,11 @@ def test_main_passes_when_surfaces_match(tmp_path, monkeypatch, capsys):
     our = tmp_path / "our.elf"
     off.write_bytes(b"stub")
     our.write_bytes(b"stub")
-    monkeypatch.setattr(board_parity, "extract_dictionary", lambda path: _dict())
+
+    def fake_extract(path):
+        return _dict(config={**_dict()["config"], "FOCI_DEFAULT_IDLE_FLUX_MA": 0})
+
+    monkeypatch.setattr(board_parity, "extract_dictionary", fake_extract)
     code = board_parity.main(["--openffboard", str(off), "--ouroboros", str(our)])
     assert code == 0
     assert "passed" in capsys.readouterr().out

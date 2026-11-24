@@ -92,7 +92,13 @@ REQUIRED_STATIC_STRINGS = frozenset({"TMC current limit invalid"})
 
 # Commands the host extras depend on. Pair-wise parity cannot notice a command dropped from the
 # shared provider, because it vanishes from both boards.
-REQUIRED_COMMANDS = frozenset({"foci_commission_cancel", "tmc_set_velocity_feedforward_rpm"})
+REQUIRED_COMMANDS = frozenset(
+    {"foci_commission_cancel", "tmc_set_idle_flux", "tmc_set_velocity_feedforward_rpm"}
+)
+
+# Constants the host extras depend on. The expected-value check above only runs for a constant
+# that both boards declare, so a constant dropped from both would otherwise pass.
+REQUIRED_CONSTANTS = frozenset({"FOCI_DEFAULT_IDLE_FLUX_MA"})
 # Retired commands that must not reappear under their old name.
 FORBIDDEN_COMMANDS = frozenset({"tmc_set_velocity_feedforward"})
 
@@ -195,6 +201,15 @@ def _check_command_presence(board: str, dictionary: dict) -> list[str]:
         for name in sorted(FORBIDDEN_COMMANDS & commands)
     ]
     return problems
+
+
+def check_required_constants(board: str, dictionary: dict) -> list[str]:
+    """Return a message for each required constant the board's dictionary lacks."""
+    constants = dictionary.get("config", {})
+    return [
+        f"required constant missing on {board}: {name!r}"
+        for name in sorted(REQUIRED_CONSTANTS - set(constants))
+    ]
 
 
 def compare_dictionaries(openffboard: dict, ouroboros: dict) -> list[str]:
@@ -580,6 +595,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     problems = [] if only is not None else compare_dictionaries(openffboard, ouroboros)
+    if only is None:
+        problems += check_required_constants("OpenFFBoard", openffboard)
+        problems += check_required_constants("Ouroboros", ouroboros)
     if args.diagnostics is not None:
         problems += check_diagnostics_boards(
             {"OpenFFBoard": openffboard, "Ouroboros": ouroboros},
