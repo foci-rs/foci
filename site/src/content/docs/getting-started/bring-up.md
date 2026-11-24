@@ -58,8 +58,6 @@ the axis first so it has room to move.
 FOCI_SETUP stepper_x: SUCCEEDED, resistance/inductance identified, current gains applied; outer-loop starting gains installed: velocity_p=516 velocity_i=258 position_p=164 plant_gain=16.7 rad/s^2 per count. Tune them with foci-tune.
 ```
 
-The installed gains are starting points. Tune them with foci-tune.
-
 If setup fails with a transient failure, the console tells you to send
 `M84`, wait at least 45 seconds and run `FOCI_SETUP` again. Do not run
 setup back to back.

@@ -28,8 +28,7 @@ yourself at any time (see Manual tuning below): lower values settle less
 precisely but hold quieter.
 
 Lowering `pid_position_p` also increases homing lag and can break
-sensorless homing. On the reference CoreXY, a comparison on 2026-11-23
-homed at 164 and 120 but not at 82. Homing lag at 150 mm/s was about
+sensorless homing. On the reference CoreXY, homing worked at 164 and 120 but not at 82. Homing lag at 150 mm/s was about
 0.22 mm at 164 and 0.30 mm at 120.
 
 ## Rough or loud motion while printing
