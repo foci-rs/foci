@@ -232,6 +232,14 @@
       "retired": true,
       "trace_name": "discovery_current_guard_status"
     },
+    "125": {
+      "hard_fault": false,
+      "ident": "GainFloorAxisNotAtRest",
+      "phrase": "the axis kept moving between the gain-floor measurement pulses; leave it free to settle and try again",
+      "reason": "gain floor axis not at rest",
+      "retired": false,
+      "trace_name": "gain_floor_axis_not_at_rest"
+    },
     "13": {
       "hard_fault": false,
       "ident": "EncoderNotAligned",
