@@ -84,13 +84,14 @@ jobs:
           git -C shared/foci-firmware ls-files --error-unmatch src/trace/vocabulary_generated.rs
           git -C shared/foci-firmware ls-files --error-unmatch src/diagnostic_operation_generated.rs
           git -C host/klipper-foci ls-files --error-unmatch klipper_foci/klipper_foci/_vocabulary_generated.py
-          # Accept either old (foci_trace/) or new (python/foci_trace/) layout.
-          if git -C host/foci-trace ls-files --error-unmatch python/foci_trace/_vocabulary_generated.py 2>/dev/null; then
-            TRACE_VOCAB=python/foci_trace/_vocabulary_generated.py
-          else
-            git -C host/foci-trace ls-files --error-unmatch foci_trace/_vocabulary_generated.py
-            TRACE_VOCAB=foci_trace/_vocabulary_generated.py
-          fi
+          # The Python vocabulary exists in the old (foci_trace/) or new (python/foci_trace/)
+          # layout, or not at all once the Python package is removed.
+          TRACE_VOCAB=
+          for candidate in python/foci_trace/_vocabulary_generated.py foci_trace/_vocabulary_generated.py; do
+            if [ -z "$TRACE_VOCAB" ] && git -C host/foci-trace ls-files --error-unmatch "$candidate" >/dev/null 2>&1; then
+              TRACE_VOCAB=$candidate
+            fi
+          done
           # Check the foci-trace-proto Rust vocabulary only when the directory exists.
           if [ -d host/foci-trace/foci-trace-proto ]; then
             git -C host/foci-trace ls-files --error-unmatch foci-trace-proto/src/vocabulary_generated.rs
@@ -100,7 +101,9 @@ jobs:
           git -C shared/foci-firmware diff --exit-code -- src/trace/vocabulary_generated.rs
           git -C shared/foci-firmware diff --exit-code -- src/diagnostic_operation_generated.rs
           git -C host/klipper-foci diff --exit-code -- klipper_foci/klipper_foci/_vocabulary_generated.py
-          git -C host/foci-trace diff --exit-code -- "$TRACE_VOCAB"
+          if [ -n "$TRACE_VOCAB" ]; then
+            git -C host/foci-trace diff --exit-code -- "$TRACE_VOCAB"
+          fi
           # Check drift in the foci-trace-proto Rust vocabulary when it exists.
           if [ -d host/foci-trace/foci-trace-proto ]; then
             git -C host/foci-trace diff --exit-code -- foci-trace-proto/src/vocabulary_generated.rs
