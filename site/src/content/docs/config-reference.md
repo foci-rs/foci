@@ -34,6 +34,18 @@ encoder_ppr:
 #   run_current. Since homing_current must be below run_current, the
 #   board's run current limit bounds it too; a run_current above the
 #   board limit stops Klipper at startup.
+#idle_flux_current:
+#   Standing flux current in amps RMS that the firmware holds through
+#   the motor whenever it is energized, even at standstill. In testing
+#   it kept the Ouroboros USB link from dropping while the motor sat
+#   energized and idle, which the hub otherwise did within minutes.
+#   Between 0 and half of run_current. When omitted the board default
+#   applies, which is 0 (off) on both boards, so the hold is opt-in. For
+#   the Ouroboros a value of 0.425 is the one that kept the USB link up
+#   in testing. Set it to 0 to turn the hold off. The motor holds a
+#   little more firmly and runs slightly warmer at idle. A lowered
+#   current limit while energized (a low homing_current) does not lower
+#   the hold, so the total coil current can briefly exceed that limit.
 #stall_ceiling_mm: 1.0
 #   Sensorless-homing stall detection. A fixed following-error limit
 #   in mm. Crossing it always counts as a stall, from the first moment
