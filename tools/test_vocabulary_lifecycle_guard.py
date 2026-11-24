@@ -30,6 +30,10 @@ SCAN_ROOTS = [
 
 SCAN_EXTENSIONS = {".rs", ".py", ".toml"}
 
+# Build output is not source. host/foci-trace is a Cargo workspace whose `target/` holds
+# generated files; the scan roots tolerate a missing Python package (python/ or the old layout).
+SKIPPED_DIR_NAMES = {"target"}
+
 # Case-sensitive stems, matched as a prefix rather than a whole identifier:
 # the retired names were always the leading segment of a longer PascalCase
 # type or snake_case wire family (`StageBReproductionDecision`,
@@ -79,6 +83,8 @@ def _iter_scan_files():
             if not path.is_file() or path.suffix not in SCAN_EXTENSIONS:
                 continue
             if path == GUARD_FILE:
+                continue
+            if SKIPPED_DIR_NAMES & set(path.relative_to(base).parts):
                 continue
             yield path
 
