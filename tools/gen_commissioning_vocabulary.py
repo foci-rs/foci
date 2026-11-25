@@ -532,7 +532,7 @@ def emit_trace_host_rust(m: dict) -> str:
     out.append("pub fn phase_name(code: u8) -> Option<&'static str> {\n")
     out.append("    match code {\n")
     for e in m["phase"]:
-        out.append(f"        {e['wire_code']} => Some(\"{e['trace_ident']}\"),\n")
+        out.append(f'        {e["wire_code"]} => Some("{e["trace_ident"]}"),\n')
     out.append("        _ => None,\n")
     out.append("    }\n}\n\n")
 
@@ -541,7 +541,7 @@ def emit_trace_host_rust(m: dict) -> str:
     out.append("pub fn commission_error_name(code: u8) -> Option<&'static str> {\n")
     out.append("    match code {\n")
     for e in m["error"]:
-        out.append(f"        {e['wire_code']} => Some(\"{error_trace_name(e)}\"),\n")
+        out.append(f'        {e["wire_code"]} => Some("{error_trace_name(e)}"),\n')
     out.append("        _ => None,\n")
     out.append("    }\n}\n\n")
 
@@ -564,7 +564,7 @@ def emit_trace_host_rust(m: dict) -> str:
     out.append("pub fn level_name(code: u8) -> Option<&'static str> {\n")
     out.append("    match code {\n")
     for e in m["level"]:
-        out.append(f"        {e['wire_code']} => Some(\"{trace_ident_name(e)}\"),\n")
+        out.append(f'        {e["wire_code"]} => Some("{trace_ident_name(e)}"),\n')
     out.append("        _ => None,\n")
     out.append("    }\n}\n\n")
 
@@ -573,7 +573,7 @@ def emit_trace_host_rust(m: dict) -> str:
     out.append("pub fn subsystem_name(code: u8) -> Option<&'static str> {\n")
     out.append("    match code {\n")
     for e in m["subsystem"]:
-        out.append(f"        {e['wire_code']} => Some(\"{trace_ident_name(e)}\"),\n")
+        out.append(f'        {e["wire_code"]} => Some("{trace_ident_name(e)}"),\n')
     out.append("        _ => None,\n")
     out.append("    }\n}\n\n")
 
@@ -583,7 +583,7 @@ def emit_trace_host_rust(m: dict) -> str:
     out.append("pub fn commissioning_event_name(code: u16) -> Option<&'static str> {\n")
     out.append("    match code {\n")
     for e in commissioning:
-        out.append(f"        {e['wire_code']} => Some(\"{trace_ident_name(e)}\"),\n")
+        out.append(f'        {e["wire_code"]} => Some("{trace_ident_name(e)}"),\n')
     out.append("        _ => None,\n")
     out.append("    }\n}\n")
 
