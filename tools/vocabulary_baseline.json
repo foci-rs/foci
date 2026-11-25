@@ -240,6 +240,14 @@
       "retired": false,
       "trace_name": "gain_floor_axis_not_at_rest"
     },
+    "126": {
+      "hard_fault": false,
+      "ident": "GainFloorStateMissing",
+      "phrase": "an internal firmware state error occurred in the gain-floor phase; this is not a wiring fault, please report it",
+      "reason": "gain floor state missing (internal error)",
+      "retired": false,
+      "trace_name": "gain_floor_state_missing"
+    },
     "13": {
       "hard_fault": false,
       "ident": "EncoderNotAligned",
