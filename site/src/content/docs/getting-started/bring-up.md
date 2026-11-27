@@ -55,7 +55,7 @@ toolhead moves a small distance. Run setup before homing, and centre
 the axis first so it has room to move.
 
 ```text
-FOCI_SETUP stepper_x: SUCCEEDED, resistance/inductance identified, current gains applied; outer-loop starting gains installed: velocity_p=516 velocity_i=258 position_p=164 plant_gain=16.7 rad/s^2 per count. Tune them with foci-tune.
+FOCI_SETUP stepper_x: SUCCEEDED, resistance/inductance identified, current gains applied; outer-loop starting gains installed: velocity_p=763 velocity_i=255 position_p=164 plant_gain=19.5 rad/s^2 per count. Tune them with foci-tune.
 ```
 
 If setup fails with a transient failure, the console tells you to send
