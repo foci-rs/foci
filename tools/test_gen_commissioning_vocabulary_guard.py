@@ -19,8 +19,8 @@ def test_manifest_matches_python_baseline():
         for e in m["phase"]
     }
     assert m_phase == b["phase"], "manifest phase codes/labels differ from shipping host tables"
-    assert set(b) == {"phase", "error", "level", "subsystem", "event", "operation"}, (
-        "baseline must carry the phase, error, level, subsystem, event and operation tables"
+    assert set(b) == {"phase", "error", "level", "subsystem", "event", "operation", "detail"}, (
+        "baseline must carry the phase, error, level, subsystem, event, operation and detail tables"
     )
 
 
@@ -527,3 +527,102 @@ def test_trace_outputs_carry_levels_constants_and_the_retired_event_ranges():
     assert "EVENT_PHASE_BOUNDARY = 12" in python
     assert '    103: "commission_engine_terminal",' in python
     assert '    3: "usb_trace",' in python and '    6: "safety_shutdown",' in python
+
+
+def _detail_rows(m):
+    return {
+        f"{e['phase']}:{e['wire_code']}": {
+            "ident": e["ident"],
+            "retired": e["retired"],
+            "label": e["label"],
+        }
+        for e in m["detail"]
+    }
+
+
+def test_detail_manifest_matches_baseline():
+    assert _detail_rows(_manifest()) == json.loads(_BASELINE.read_text())["detail"], (
+        "detail entries and the baseline must change together: a new code or a retirement "
+        "needs a baseline edit in the same change"
+    )
+
+
+def test_baseline_has_no_reactivated_or_recoded_detail():
+    rows = _detail_rows(_manifest())
+    for key, row in json.loads(_BASELINE.read_text())["detail"].items():
+        assert key in rows, f"detail {key} was removed"
+        assert rows[key]["ident"] == row["ident"], f"detail {key} changed ident"
+        assert not (row["retired"] and not rows[key]["retired"]), f"detail {key} reactivated"
+
+
+def _bad_detail(mut):
+    def apply(m):
+        mut(m["detail"])
+
+    _bad(apply)
+
+
+def _live_detail(details):
+    return next(e for e in details if not e["retired"])
+
+
+def test_detail_group_required():
+    _bad(lambda m: m.__setitem__("detail", []))
+
+
+def test_detail_code_shared_within_a_phase_rejected():
+    def mut(details):
+        first = _live_detail(details)
+        details.insert(details.index(first) + 1, {**first, "ident": "Dup"})
+
+    _bad_detail(mut)
+
+
+def test_detail_code_shared_across_phases_accepted():
+    m = _manifest()
+    codes = {}
+    for e in m["detail"]:
+        codes.setdefault(e["wire_code"], set()).add(e["phase"])
+    assert any(len(phases) > 1 for phases in codes.values())
+    genvocab.validate(m)
+
+
+def test_detail_unknown_phase_rejected():
+    _bad_detail(lambda details: _live_detail(details).__setitem__("phase", "NoSuchPhase"))
+
+
+def test_detail_reserved_code_rejected():
+    _bad_detail(lambda details: _live_detail(details).__setitem__("wire_code", 0))
+
+
+def test_detail_out_of_order_rejected():
+    _bad_detail(lambda details: details.insert(0, details.pop()))
+
+
+def test_detail_duplicate_ident_rejected():
+    _bad_detail(lambda details: details[-1].__setitem__("ident", details[0]["ident"]))
+
+
+def test_detail_missing_field_rejected():
+    for field in ("ident", "phase", "wire_code", "label", "doc", "retired"):
+        _bad_detail(lambda details, field=field: details[0].pop(field))
+
+
+def test_detail_non_boolean_retired_rejected():
+    _bad_detail(lambda details: details[0].__setitem__("retired", "false"))
+
+
+def test_live_details_emit_rust_constants_and_every_detail_names_the_host_table():
+    m = _manifest()
+    rust, klipper = genvocab.emit_rust(m), genvocab.emit_klipper(m)
+    phase_codes = {e["ident"]: e["wire_code"] for e in m["phase"]}
+    for e in m["detail"]:
+        const = genvocab.detail_const_name(e)
+        key = (phase_codes[e["phase"]], e["wire_code"])
+        assert f"    {key}: {json.dumps(e['label'])},\n" in klipper
+        if e["retired"]:
+            assert f"pub const {const}:" not in rust
+            assert f"\n{const} = " not in klipper
+        else:
+            assert f"pub const {const}: u8 = {e['wire_code']};\n" in rust
+            assert f"\n{const} = {key}\n" in klipper

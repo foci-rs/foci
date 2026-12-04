@@ -112,8 +112,10 @@ RESERVED = {
     "level": [0],
     "subsystem": [0],
     "operation": [0],
+    "detail": [0],
     "event_ranges": [[110, 164], [200, 200]],
 }
+DETAIL_REQUIRED = {"ident", "phase", "wire_code", "label", "doc", "retired"}
 # Trace and operation vocabulary groups: required keys, highest wire code, Rust constant prefix.
 TRACE_GROUPS = {
     "level": ({"ident", "wire_code", "doc"}, 255, "EVENT_LEVEL_"),
@@ -122,6 +124,8 @@ TRACE_GROUPS = {
     "operation": ({"ident", "wire_code", "doc", "retired"}, 255, ""),
 }
 PASCAL_IDENT = re.compile(r"[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*")
+# Detail idents may hold one-letter words (CoilASample).
+DETAIL_IDENT = re.compile(r"(?:[A-Z][a-z0-9]*)+")
 LEVEL_ENUM_DOC = ["USB trace event severity level."]
 
 # Enum-level docs (fixed generator text, verbatim from the current source).
@@ -193,6 +197,60 @@ def validate(m: dict) -> None:
             seen_idents.add(ident)
     validate_errors(m)
     validate_trace(m)
+    validate_details(m)
+
+
+def _phase_codes(m: dict) -> dict[str, int]:
+    return {e["ident"]: e["wire_code"] for e in m["phase"]}
+
+
+def detail_const_name(e: dict) -> str:
+    """Rust and Python constant name of a detail entry."""
+    return "DETAIL_" + re.sub(r"(?<!^)(?=[A-Z])", "_", e["ident"]).upper()
+
+
+def validate_details(m: dict) -> None:
+    """Validate the detail group: codes are scoped by phase and ordered by (phase, code)."""
+    entries = m.get("detail")
+    if not isinstance(entries, list) or not entries:
+        raise ManifestError("group 'detail' must be a non-empty array of tables")
+    phase_codes = _phase_codes(m)
+    blocked = set(m["reserved"]["detail"])
+    seen_keys: set[tuple[int, int]] = set()
+    seen_idents: set[str] = set()
+    previous = (-1, -1)
+    for e in entries:
+        if not isinstance(e, dict):
+            raise ManifestError("detail: entry is not a table")
+        ident = e.get("ident", "?")
+        if e.keys() != DETAIL_REQUIRED:
+            raise ManifestError(
+                f"detail: entry {ident} keys {sorted(e.keys())} != {sorted(DETAIL_REQUIRED)}"
+            )
+        for field in ("ident", "phase", "label", "doc"):
+            if not isinstance(e[field], str) or not e[field].strip():
+                raise ManifestError(f"detail: {ident}.{field} must be a non-empty string")
+        if not isinstance(e["retired"], bool):
+            raise ManifestError(f"detail: {ident}.retired must be a boolean")
+        if not DETAIL_IDENT.fullmatch(ident):
+            raise ManifestError(f"detail: '{ident}' must be PascalCase words")
+        if e["phase"] not in phase_codes:
+            raise ManifestError(f"detail: {ident} names unknown phase {e['phase']}")
+        code = e["wire_code"]
+        if isinstance(code, bool) or not isinstance(code, int) or not 0 <= code <= 255:
+            raise ManifestError(f"detail: wire_code for {ident} must be int 0..=255")
+        if code in blocked:
+            raise ManifestError(f"detail: wire_code {code} ({ident}) is reserved")
+        key = (phase_codes[e["phase"]], code)
+        if key in seen_keys:
+            raise ManifestError(f"detail: {ident} reuses code {code} in phase {e['phase']}")
+        if ident in seen_idents:
+            raise ManifestError(f"detail: duplicate ident {ident}")
+        if key <= previous:
+            raise ManifestError(f"detail: {ident} is out of (phase, code) order")
+        seen_keys.add(key)
+        seen_idents.add(ident)
+        previous = key
 
 
 def trace_ident_name(e: dict) -> str:
@@ -383,7 +441,18 @@ def emit_rust(m: dict) -> str:
     phase += _decl_order(m["phase"])
     phase += ["}\n"]
     phase += _emit_errors(m)
+    phase += _emit_detail_rust(m)
     return RUST_HEADER + "".join(phase)
+
+
+def _emit_detail_rust(m: dict) -> list:
+    out = ["\n"]
+    for e in _live(m["detail"]):
+        out += [
+            _wdoc(f"{e['phase']} detail: {e['doc']}", ""),
+            f"pub const {detail_const_name(e)}: u8 = {e['wire_code']};\n",
+        ]
+    return out
 
 
 def _phase_table(m: dict, field: str) -> str:
@@ -412,7 +481,19 @@ def emit_klipper(m: dict) -> str:
             "FAILURE_PHRASES", [(e["wire_code"], e["phrase"]) for e in errors if "phrase" in e]
         )
         + f"\nHARD_FAULT_CODES: frozenset[int] = frozenset({{{hard}}})\n"
+        + "\n"
+        + _detail_tables(m)
     )
+
+
+def _detail_tables(m: dict) -> str:
+    phase_codes = _phase_codes(m)
+    keys = {e["ident"]: (phase_codes[e["phase"]], e["wire_code"]) for e in m["detail"]}
+    out = ["DETAIL_NAMES: dict[tuple[int, int], str] = {\n"]
+    out += [f"    {keys[e['ident']]}: {json.dumps(e['label'])},\n" for e in m["detail"]]
+    out.append("}\n\n")
+    out += [f"{detail_const_name(e)} = {keys[e['ident']]}\n" for e in _live(m["detail"])]
+    return "".join(out)
 
 
 def _live(entries) -> list:

@@ -1153,5 +1153,202 @@
       "ident": "Commissioning",
       "retired": false
     }
+  },
+  "detail": {
+    "CoilCheck:1": {
+      "ident": "CoilASample",
+      "retired": false,
+      "label": "coil A sample"
+    },
+    "CoilCheck:2": {
+      "ident": "CoilBSample",
+      "retired": false,
+      "label": "coil B sample"
+    },
+    "EncoderCheck:1": {
+      "ident": "EncoderCheckReadUnstable",
+      "retired": false,
+      "label": "ABN read unstable"
+    },
+    "EncoderCheck:2": {
+      "ident": "EncoderDirectionSweep",
+      "retired": false,
+      "label": "direction sweep"
+    },
+    "EncoderCheck:40": {
+      "ident": "EncoderDirectionExpected",
+      "retired": false,
+      "label": "encoder direction"
+    },
+    "EncoderCheck:41": {
+      "ident": "EncoderDirectionBounds",
+      "retired": false,
+      "label": "encoder direction bounds"
+    },
+    "ElectricalIdentification:1": {
+      "ident": "Excitation",
+      "retired": false,
+      "label": "excitation"
+    },
+    "ElectricalIdentification:2": {
+      "ident": "CoilAResistance",
+      "retired": false,
+      "label": "coil A resistance"
+    },
+    "ElectricalIdentification:3": {
+      "ident": "CoilBResistance",
+      "retired": false,
+      "label": "coil B resistance"
+    },
+    "ElectricalIdentification:20": {
+      "ident": "NoUsableSamples",
+      "retired": false,
+      "label": "no usable per-coil samples"
+    },
+    "ElectricalIdentification:21": {
+      "ident": "SingleCoilTau",
+      "retired": true,
+      "label": "only one coil produced non-zero control-model tau"
+    },
+    "ElectricalIdentification:22": {
+      "ident": "ModelScaleZero",
+      "retired": false,
+      "label": "model scale rounded to zero"
+    },
+    "ElectricalIdentification:23": {
+      "ident": "ResistanceBelowShort",
+      "retired": true,
+      "label": "resistance below short threshold"
+    },
+    "ElectricalIdentification:24": {
+      "ident": "ResistanceAboveOpen",
+      "retired": true,
+      "label": "resistance above open threshold"
+    },
+    "ElectricalIdentification:25": {
+      "ident": "CoilResistanceMismatch",
+      "retired": true,
+      "label": "coil resistance mismatch"
+    },
+    "ElectricalIdentification:26": {
+      "ident": "CoilTauMismatch",
+      "retired": true,
+      "label": "coil control-model tau mismatch"
+    },
+    "ElectricalIdentification:28": {
+      "ident": "LegacyInductanceFitRejected",
+      "retired": true,
+      "label": "legacy inductance fit rejected"
+    },
+    "ElectricalIdentification:29": {
+      "ident": "TransportDelayTooLarge",
+      "retired": false,
+      "label": "transport delay too large"
+    },
+    "ElectricalIdentification:30": {
+      "ident": "LegacyInductanceFitPoint",
+      "retired": true,
+      "label": "legacy inductance fit point"
+    },
+    "ElectricalIdentification:31": {
+      "ident": "LegacyInductanceFitCorrection",
+      "retired": true,
+      "label": "legacy inductance fit correction"
+    },
+    "ElectricalIdentification:32": {
+      "ident": "InductanceFrequencyOutOfRange",
+      "retired": false,
+      "label": "inductance frequency out of range"
+    },
+    "ElectricalIdentification:33": {
+      "ident": "InductanceCaptureRejected",
+      "retired": false,
+      "label": "inductance AC capture rejected"
+    },
+    "ElectricalIdentification:34": {
+      "ident": "ResistanceCaptureTiming",
+      "retired": false,
+      "label": "resistance capture timing"
+    },
+    "ElectricalIdentification:35": {
+      "ident": "ResistanceCaptureTimingCont",
+      "retired": false,
+      "label": "resistance capture timing (cont.)"
+    },
+    "ElectricalIdentification:36": {
+      "ident": "InductanceCaptureTiming",
+      "retired": false,
+      "label": "inductance capture timing"
+    },
+    "ElectricalIdentification:37": {
+      "ident": "InductanceCaptureTimingCont",
+      "retired": false,
+      "label": "inductance capture timing (cont.)"
+    },
+    "ElectricalIdentification:38": {
+      "ident": "DelayCaptureTiming",
+      "retired": false,
+      "label": "delay capture timing"
+    },
+    "ElectricalIdentification:39": {
+      "ident": "DelayCaptureTimingCont",
+      "retired": false,
+      "label": "delay capture timing (cont.)"
+    },
+    "ElectricalIdentification:40": {
+      "ident": "ResistanceCurrent",
+      "retired": false,
+      "label": "resistance current"
+    },
+    "ElectricalIdentification:41": {
+      "ident": "InductanceStatusRejected",
+      "retired": false,
+      "label": "inductance status rejected"
+    },
+    "ElectricalIdentification:42": {
+      "ident": "InductanceRamp",
+      "retired": false,
+      "label": "inductance open-loop ramp"
+    },
+    "ElectricalIdentification:47": {
+      "ident": "InvalidSchedule",
+      "retired": true,
+      "label": "invalid_schedule"
+    },
+    "ElectricalIdentification:48": {
+      "ident": "ResistanceTiming",
+      "retired": true,
+      "label": "resistance_timing"
+    },
+    "ElectricalIdentification:49": {
+      "ident": "ResistanceTimeout",
+      "retired": true,
+      "label": "resistance_timeout"
+    },
+    "ElectricalIdentification:50": {
+      "ident": "InductanceTiming",
+      "retired": true,
+      "label": "inductance_timing"
+    },
+    "ElectricalIdentification:51": {
+      "ident": "DelayTiming",
+      "retired": true,
+      "label": "delay_timing"
+    },
+    "EncoderAlign:1": {
+      "ident": "EncoderAlignMovement",
+      "retired": false,
+      "label": "alignment movement"
+    },
+    "EncoderAlign:2": {
+      "ident": "EncoderAlignReadUnstable",
+      "retired": false,
+      "label": "ABN read unstable"
+    },
+    "ClosedLoopActivation:1": {
+      "ident": "ClosedLoopEntry",
+      "retired": false,
+      "label": "closed-loop entry"
+    }
   }
 }
