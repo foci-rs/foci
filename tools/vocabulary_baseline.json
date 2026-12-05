@@ -1310,6 +1310,16 @@
       "retired": false,
       "label": "inductance open-loop ramp"
     },
+    "ElectricalIdentification:43": {
+      "ident": "InductanceOpenLoopSetup",
+      "retired": false,
+      "label": "inductance open-loop setup"
+    },
+    "ElectricalIdentification:44": {
+      "ident": "InductanceOpenLoopDrive",
+      "retired": false,
+      "label": "inductance open-loop drive"
+    },
     "ElectricalIdentification:47": {
       "ident": "InvalidSchedule",
       "retired": true,
