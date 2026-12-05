@@ -626,3 +626,18 @@ def test_live_details_emit_rust_constants_and_every_detail_names_the_host_table(
         else:
             assert f"pub const {const}: u8 = {e['wire_code']};\n" in rust
             assert f"\n{const} = {key}\n" in klipper
+
+
+def test_a_leftover_directory_without_a_package_is_not_a_trace_target(tmp_path):
+    leftover = tmp_path / "host/foci-trace/python/foci_trace"
+    (leftover / "__pycache__").mkdir(parents=True)
+
+    assert genvocab.trace_out(tmp_path) is None
+
+
+def test_the_python_package_is_the_trace_target(tmp_path):
+    package = tmp_path / "host/foci-trace/python/foci_trace"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("")
+
+    assert genvocab.trace_out(tmp_path) == package / "_vocabulary_generated.py"

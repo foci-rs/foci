@@ -16,16 +16,24 @@ MANIFEST = ROOT / "shared/foci-firmware/src/commissioning/vocabulary.toml"
 RUST_OUT = ROOT / "shared/foci-firmware/src/commissioning/vocabulary_generated.rs"
 KLIPPER_OUT = ROOT / "host/klipper-foci/klipper_foci/klipper_foci/_vocabulary_generated.py"
 
-# Accept the old (foci_trace/) or new (python/foci_trace/) layout, preferring new. When the Python
-# package is gone (the Rust-only end state) there is no Python target and TRACE_OUT is None.
-TRACE_OUT_NEW = ROOT / "host/foci-trace/python/foci_trace/_vocabulary_generated.py"
-TRACE_OUT_OLD = ROOT / "host/foci-trace/foci_trace/_vocabulary_generated.py"
-if TRACE_OUT_NEW.parent.is_dir():
-    TRACE_OUT: Path | None = TRACE_OUT_NEW
-elif TRACE_OUT_OLD.parent.is_dir():
-    TRACE_OUT = TRACE_OUT_OLD
-else:
-    TRACE_OUT = None
+
+def trace_out(root: Path) -> Path | None:
+    """The foci-trace Python vocabulary file, or None when foci-trace has no Python package.
+
+    Accepts the old (foci_trace/) or new (python/foci_trace/) layout, preferring new. A directory
+    counts only when it is a package (holds __init__.py): a leftover directory of bytecode caches
+    from the removed package is not a target.
+    """
+    for package in (
+        root / "host/foci-trace/python/foci_trace",
+        root / "host/foci-trace/foci_trace",
+    ):
+        if (package / "__init__.py").is_file():
+            return package / "_vocabulary_generated.py"
+    return None
+
+
+TRACE_OUT = trace_out(ROOT)
 
 TRACE_RUST_OUT = ROOT / "shared/foci-firmware/src/trace/vocabulary_generated.rs"
 OPERATION_RUST_OUT = ROOT / "shared/foci-firmware/src/diagnostic_operation_generated.rs"
