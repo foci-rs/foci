@@ -256,9 +256,10 @@ After upgrading, re-run `FOCI_SETUP` and `SAVE_CONFIG` on every FOCI
 stepper. Until you do, a printer that still carries the old options
 starts that stepper uncommissioned, and its motor cannot be enabled.
 
-The old options are still accepted so Klipper starts. FOCI ignores them
-and logs one warning that names them. Delete them from `printer.cfg` and
-from the `SAVE_CONFIG` block:
+From 0.5.0 FOCI no longer reads these options, so Klipper stops at startup
+with "option is not valid in section" if one is left in a `[foci ...]`
+section. Delete them from `printer.cfg`, from any file it includes and from
+the `SAVE_CONFIG` block:
 
 - `autotune_status`, `autotune_profile`, `autotune_mode`
 - `autotune_probed_velocity_mrev_s`, `autotune_d_eq_q`,
